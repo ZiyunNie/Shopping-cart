@@ -362,7 +362,11 @@ function loadAll(order) {
       return fetchText(f).then(function (t) {
         D.conds[f] = importConditions(t);
         requiredCols(D.conds[f], ['delayMessage', 'storeImage', 'storeSizeW', 'storeSizeH', 'repeatTimes',
-          'delayDuration', 'shopperPos', 'realOrNot'], f, warnings);
+          'delayDuration', 'shopperPos'], f, warnings);
+        // realOrNot may sit in the block file (as in the original materials) or in the conditions file
+        var blk = D.blocks.filter(function (b) { return normPath(b.condsFile) === f; })[0];
+        if (D.conds[f].length && !('realOrNot' in D.conds[f][0]) && !(blk && 'realOrNot' in blk))
+          warnings.push(f + ': column "realOrNot" not found here or in ' + blockFile);
         D.conds[f].forEach(function (c) { if (c.storeImage) imgList.push(c.storeImage); });
       }).catch(function () { missing.push(f); });
     }));
