@@ -1,0 +1,299 @@
+8.7277 	WARNING 	User requested fullscreen with size [1366  768], but screen is actually [1470, 956]. Using actual size
+9.8823 	WARNING 	Couldn't measure a consistent frame rate!
+  - Is your graphics card set to sync to vertical blank?
+  - Are you running other processes on your computer?
+
+9.8837 	EXP 	Created window1 = Window(allowGUI=True, allowStencil=False, autoLog=True, backendConf=UNKNOWN, bitsMode=UNKNOWN, blendMode='avg', bpc=(8, 8, 8), color=array([0, 0, 0]), colorSpace='rgb', depthBits=8, fullscr=<method-wrapper '__getattribute__' of attributeSetter object at 0x7f785b799df0>, gamma=None, gammaErrorPolicy='raise', lms=UNKNOWN, monitor=<psychopy.monitors.calibTools.Monitor object at 0x7f78095fe430>, multiSample=False, name='window1', numSamples=2, pos=[367.5, 239.0], screen=0, size=array([2940, 1912]), stencilBits=0, stereo=False, units='height', useFBO=True, useRetina=True, viewOri=0.0, viewPos=None, viewScale=None, waitBlanking=True, winType='pyglet')
+9.8842 	EXP 	window1: mouseVisible = True
+9.8856 	EXP 	window1: mouseVisible = False
+9.8857 	EXP 	window1: Attempting to measure frame rate of screen (0) ...
+9.8857 	EXP 	window1: recordFrameIntervals = False
+9.9695 	EXP 	window1: recordFrameIntervals = True
+10.7982 	WARNING 	Couldn't measure a consistent frame rate!
+  - Is your graphics card set to sync to vertical blank?
+  - Are you running other processes on your computer?
+
+13.1937 	EXP 	Imported animalList.csv as conditions, 20 conditions, 4 params
+13.3271 	EXP 	Created adultAndKid = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-1.0, flipHoriz=False, flipVert=False, image='image/adultAndKid.jpg', interpolate=True, mask=None, maskParams=None, name='adultAndKid', opacity=1.0, ori=0.0, pos=array([0., 0.]), size=array([0.13, 0.22]), texRes=128.0, units='height', win=Window(...))
+13.3323 	EXP 	Created blockBeginMsg = TextStim(__class__=<class 'psychopy.visual.text.TextStim'>, alignHoriz=method-wrapper(...), alignText='center', alignVert=method-wrapper(...), anchorHoriz='center', anchorVert='center', antialias=True, autoDraw=False, autoLog=True, bold=False, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, font='Open Sans', fontFiles=[], height=0.05, italic=False, languageStyle='LTR', name='blockBeginMsg', opacity=1.0, ori=0.0, pos=array([0., 0.]), rgb=UNKNOWN, text='', units='height', win=Window(...), wrapWidth=1)
+13.3327 	EXP 	Created trialMessage = TextStim(__class__=<class 'psychopy.visual.text.TextStim'>, alignHoriz=method-wrapper(...), alignText='center', alignVert=method-wrapper(...), anchorHoriz='center', anchorVert='center', antialias=True, autoDraw=False, autoLog=True, bold=False, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, font='Open Sans', fontFiles=[], height=0.05, italic=False, languageStyle='LTR', name='trialMessage', opacity=1.0, ori=0.0, pos=array([ 0. , -0.3]), rgb=UNKNOWN, text='', units='height', win=Window(...), wrapWidth=1)
+13.3360 	EXP 	Created storeImages = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-1.0, flipHoriz=False, flipVert=False, image='sin', interpolate=True, mask=None, maskParams=None, name='storeImages', opacity=1.0, ori=0.0, pos=array([0., 0.]), size=array([1., 1.]), texRes=128.0, units='height', win=Window(...))
+13.3400 	EXP 	Created image1 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image1.jpg', interpolate=True, mask=None, maskParams=None, name='image1', opacity=1.0, ori=0.0, pos=array([0.13, 0.3 ]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3438 	EXP 	Created image2 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image2.jpg', interpolate=True, mask=None, maskParams=None, name='image2', opacity=1.0, ori=0.0, pos=array([0.27, 0.3 ]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3475 	EXP 	Created image3 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image3.jpg', interpolate=True, mask=None, maskParams=None, name='image3', opacity=1.0, ori=0.0, pos=array([0.41, 0.3 ]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3512 	EXP 	Created image4 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image4.jpg', interpolate=True, mask=None, maskParams=None, name='image4', opacity=1.0, ori=0.0, pos=array([0.55, 0.3 ]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3557 	EXP 	Created image5 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image5.jpg', interpolate=True, mask=None, maskParams=None, name='image5', opacity=1.0, ori=0.0, pos=array([0.69, 0.3 ]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3599 	EXP 	Created image6 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image6.jpg', interpolate=True, mask=None, maskParams=None, name='image6', opacity=1.0, ori=0.0, pos=array([0.13, 0.15]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3637 	EXP 	Created image7 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image7.jpg', interpolate=True, mask=None, maskParams=None, name='image7', opacity=1.0, ori=0.0, pos=array([0.27, 0.15]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3683 	EXP 	Created image8 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image8.jpg', interpolate=True, mask=None, maskParams=None, name='image8', opacity=1.0, ori=0.0, pos=array([0.41, 0.15]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3735 	EXP 	Created image9 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image9.jpg', interpolate=True, mask=None, maskParams=None, name='image9', opacity=1.0, ori=0.0, pos=array([0.55, 0.15]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3767 	EXP 	Created image10 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image10.jpg', interpolate=True, mask=None, maskParams=None, name='image10', opacity=1.0, ori=0.0, pos=array([0.69, 0.15]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3803 	EXP 	Created image11 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image11.jpg', interpolate=True, mask=None, maskParams=None, name='image11', opacity=1.0, ori=0.0, pos=array([0.13, 0.  ]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3863 	EXP 	Created image12 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image12.jpg', interpolate=True, mask=None, maskParams=None, name='image12', opacity=1.0, ori=0.0, pos=array([0.27, 0.  ]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3917 	EXP 	Created image13 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image13.jpg', interpolate=True, mask=None, maskParams=None, name='image13', opacity=1.0, ori=0.0, pos=array([0.41, 0.  ]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3959 	EXP 	Created image14 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image14.jpg', interpolate=True, mask=None, maskParams=None, name='image14', opacity=1.0, ori=0.0, pos=array([0.55, 0.  ]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.3995 	EXP 	Created image15 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image15.jpg', interpolate=True, mask=None, maskParams=None, name='image15', opacity=1.0, ori=0.0, pos=array([0.69, 0.  ]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.4033 	EXP 	Created image16 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image16.jpg', interpolate=True, mask=None, maskParams=None, name='image16', opacity=1.0, ori=0.0, pos=array([ 0.13, -0.15]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.4069 	EXP 	Created image17 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image17.jpg', interpolate=True, mask=None, maskParams=None, name='image17', opacity=1.0, ori=0.0, pos=array([ 0.27, -0.15]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.4107 	EXP 	Created image18 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image18.jpg', interpolate=True, mask=None, maskParams=None, name='image18', opacity=1.0, ori=0.0, pos=array([ 0.41, -0.15]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.4142 	EXP 	Created image19 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image19.jpg', interpolate=True, mask=None, maskParams=None, name='image19', opacity=1.0, ori=0.0, pos=array([ 0.55, -0.15]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.4183 	EXP 	Created image20 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image20.jpg', interpolate=True, mask=None, maskParams=None, name='image20', opacity=1.0, ori=0.0, pos=array([ 0.69, -0.15]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.4216 	EXP 	Created shoppingbasket = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/basket.png', interpolate=True, mask=None, maskParams=None, name='shoppingbasket', opacity=1.0, ori=0.0, pos=array([ 0.28, -0.42]), size=array([0.5 , 0.14]), texRes=128.0, units='height', win=Window(...))
+13.4298 	EXP 	Created shelf1 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-1.0, flipHoriz=False, flipVert=False, image='image/shelf.png', interpolate=True, mask=None, maskParams=None, name='shelf1', opacity=1.0, ori=0.0, pos=array([0.42, 0.27]), size=array([0.8, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.4374 	EXP 	Created shelf2 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-2.0, flipHoriz=False, flipVert=False, image='image/shelf.png', interpolate=True, mask=None, maskParams=None, name='shelf2', opacity=1.0, ori=0.0, pos=array([0.42, 0.12]), size=array([0.8, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.4448 	EXP 	Created shelf3 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-3.0, flipHoriz=False, flipVert=False, image='image/shelf.png', interpolate=True, mask=None, maskParams=None, name='shelf3', opacity=1.0, ori=0.0, pos=array([ 0.42, -0.03]), size=array([0.8, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.4528 	EXP 	Created shelf4 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-4.0, flipHoriz=False, flipVert=False, image='image/shelf.png', interpolate=True, mask=None, maskParams=None, name='shelf4', opacity=1.0, ori=0.0, pos=array([ 0.42, -0.18]), size=array([0.8, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.4623 	EXP 	Created shopper = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-5.0, flipHoriz=False, flipVert=False, image='image/shopper.jpg', interpolate=True, mask=None, maskParams=None, name='shopper', opacity=1.0, ori=0.0, pos=array([0., 0.]), size=array([0.2 , 0.22]), texRes=128.0, units='height', win=Window(...))
+13.4657 	EXP 	Created kid = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-6.0, flipHoriz=False, flipVert=False, image='image/kidSmall.png', interpolate=True, mask=None, maskParams=None, name='kid', opacity=1.0, ori=0.0, pos=array([ 0.01, -0.42]), size=array([0.05, 0.11]), texRes=128.0, units='height', win=Window(...))
+13.4661 	EXP 	window1: mouseVisible = True
+13.4854 	EXP 	Created maskText = TextStim(__class__=<class 'psychopy.visual.text.TextStim'>, alignHoriz=method-wrapper(...), alignText='center', alignVert=method-wrapper(...), anchorHoriz='center', anchorVert='center', antialias=True, autoDraw=False, autoLog=True, bold=False, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, font='Open Sans', fontFiles=[], height=0.05, italic=False, languageStyle='LTR', name='maskText', opacity=1.0, ori=0.0, pos=array([0., 0.]), rgb=UNKNOWN, text='+', units='height', win=Window(...), wrapWidth=1)
+13.4976 	EXP 	Created walkingShopper = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-1.0, flipHoriz=False, flipVert=False, image='image/walkShopper.png', interpolate=True, mask=None, maskParams=None, name='walkingShopper', opacity=1.0, ori=0.0, pos=array([0., 0.]), size=array([0.19, 0.17]), texRes=128.0, units='height', win=Window(...))
+13.5004 	EXP 	Created kid2 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-2.0, flipHoriz=False, flipVert=False, image='image/kidSmall.png', interpolate=True, mask=None, maskParams=None, name='kid2', opacity=1.0, ori=0.0, pos=array([ 0.01, -0.42]), size=array([0.05, 0.11]), texRes=128.0, units='height', win=Window(...))
+13.5259 	EXP 	Created list = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([0.74117647, 0.44313725, 0.05882353]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/shopList.png', interpolate=True, mask=None, maskParams=None, name='list', opacity=1.0, ori=0.0, pos=array([-0.4 ,  0.15]), size=array([0.7, 0.7]), texRes=128.0, units='height', win=Window(...))
+13.5410 	EXP 	Created goRight = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-1.0, flipHoriz=False, flipVert=False, image='image/right.jpg', interpolate=True, mask=None, maskParams=None, name='goRight', opacity=1.0, ori=0.0, pos=array([0. , 0.1]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+13.5411 	EXP 	window1: mouseVisible = True
+13.6621 	EXP 	window1: Attempting to measure frame rate of screen (0) ...
+13.6621 	EXP 	window1: recordFrameIntervals = False
+13.7331 	EXP 	window1: recordFrameIntervals = True
+14.5814 	WARNING 	Couldn't measure a consistent frame rate!
+  - Is your graphics card set to sync to vertical blank?
+  - Are you running other processes on your computer?
+
+14.5815 	WARNING 	FrameRate could not be supplied by psychopy; defaulting to 60.0
+14.5838 	EXP 	Created goodJobV = MovieStim3(__class__=<class 'psychopy.visual.movie3.MovieStim3'>, anchor=('center', 'center'), autoLog=True, color=UNKNOWN, colorSpace=UNKNOWN, depth=-2.0, filename='image/goodJob.mp4', flipHoriz=False, flipVert=False, fps=UNKNOWN, interpolate=True, loop=True, name='goodJobV', noAudio=False, opacity=1, ori=method-wrapper(...), pos=array([0. , 0.2]), size=None, units='height', vframe_callback=UNKNOWN, volume=UNKNOWN, win=Window(...))
+14.8897 	WARNING 	0.3058458339655772: Video catchup needed, advancing self._nextFrameT from 0.0 to 0.03333333333333333
+14.8897 	WARNING 	0.3058914999710396: Video catchup needed, advancing self._nextFrameT from 0.03333333333333333 to 0.06666666666666667
+14.8897 	WARNING 	0.30590083391871303: Video catchup needed, advancing self._nextFrameT from 0.06666666666666667 to 0.1
+14.8897 	WARNING 	0.3059084169799462: Video catchup needed, advancing self._nextFrameT from 0.1 to 0.13333333333333333
+14.8897 	WARNING 	0.3059170419583097: Video catchup needed, advancing self._nextFrameT from 0.13333333333333333 to 0.16666666666666666
+14.8898 	WARNING 	0.30592524993699044: Video catchup needed, advancing self._nextFrameT from 0.16666666666666666 to 0.19999999999999998
+14.8898 	WARNING 	0.3059328339295462: Video catchup needed, advancing self._nextFrameT from 0.19999999999999998 to 0.2333333333333333
+14.8898 	WARNING 	0.3059399169869721: Video catchup needed, advancing self._nextFrameT from 0.2333333333333333 to 0.26666666666666666
+15.1860 	EXP 	Created goodJobI = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-3.0, flipHoriz=False, flipVert=False, image='image/goodJob.jpg', interpolate=True, mask=None, maskParams=None, name='goodJobI', opacity=1.0, ori=0.0, pos=array([0. , 0.2]), size=array([0.4, 0.3]), texRes=128.0, units='height', win=Window(...))
+15.1867 	EXP 	Created trialFeedBackText = TextStim(__class__=<class 'psychopy.visual.text.TextStim'>, alignHoriz=method-wrapper(...), alignText='center', alignVert=method-wrapper(...), anchorHoriz='center', anchorVert='center', antialias=True, autoDraw=False, autoLog=True, bold=False, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-4.0, flipHoriz=False, flipVert=False, font='Open Sans', fontFiles=[], height=0.05, italic=False, languageStyle='LTR', name='trialFeedBackText', opacity=1.0, ori=0.0, pos=array([ 0. , -0.1]), rgb=UNKNOWN, text='', units='height', win=Window(...), wrapWidth=1)
+15.1874 	EXP 	Created totalStarsCount = TextStim(__class__=<class 'psychopy.visual.text.TextStim'>, alignHoriz=method-wrapper(...), alignText='center', alignVert=method-wrapper(...), anchorHoriz='center', anchorVert='center', antialias=True, autoDraw=False, autoLog=True, bold=False, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-5.0, flipHoriz=False, flipVert=False, font='Open Sans', fontFiles=[], height=0.02, italic=False, languageStyle='LTR', name='totalStarsCount', opacity=1.0, ori=0.0, pos=array([-0.7 ,  0.48]), rgb=UNKNOWN, text='', units='height', win=Window(...), wrapWidth=1)
+15.1878 	EXP 	Created expFeedbackText = TextStim(__class__=<class 'psychopy.visual.text.TextStim'>, alignHoriz=method-wrapper(...), alignText='center', alignVert=method-wrapper(...), anchorHoriz='center', anchorVert='center', antialias=True, autoDraw=False, autoLog=True, bold=False, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=-2.0, flipHoriz=False, flipVert=False, font='Open Sans', fontFiles=[], height=0.05, italic=False, languageStyle='LTR', name='expFeedbackText', opacity=1.0, ori=0.0, pos=array([0., 0.]), rgb=UNKNOWN, text='', units='height', win=Window(...), wrapWidth=1)
+15.1954 	WARNING 	t of last frame was 614.39ms (=1/1)
+15.1954 	EXP 	goodJobV: autoLog = True
+15.1954 	EXP 	goodJobV: movie = 'image/goodJob.mp4'
+15.1954 	EXP 	goodJobV: ori = 0.0
+15.1954 	EXP 	adultAndKid: autoDraw = True
+16.6770 	WARNING 	t of last frame was 39.77ms (=1/25)
+16.6810 	EXP 	Imported blockOrderB.csv as conditions, 4 conditions, 3 params
+16.6814 	EXP 	Created sequence: sequential, trialTypes=4, nReps=1, seed=None
+16.6816 	EXP 	New trial (rep=0, index=0): OrderedDict([('condsFile', 'longDelayIntro.csv'), ('blockMsg', 'Large Supermarket Introduction'), ('realOrNot', 0)])
+16.6955 	DATA 	Keypress: q
+16.6995 	WARNING 	t of last frame was 22.53ms (=1/44)
+16.6995 	EXP 	adultAndKid: autoDraw = False
+16.6995 	EXP 	blockBeginMsg: height = 0.05
+16.6995 	EXP 	blockBeginMsg: height = 0.05
+16.6995 	EXP 	blockBeginMsg: height = 0.05
+16.6995 	EXP 	blockBeginMsg: text = 'Large Supermarket Introduction'
+16.6995 	EXP 	blockBeginMsg: autoDraw = True
+17.2190 	EXP 	Imported longDelayIntro.csv as conditions, 1 conditions, 7 params
+17.2193 	EXP 	Created sequence: random, trialTypes=1, nReps=1, seed=None
+17.2195 	EXP 	New trial (rep=0, index=0): OrderedDict([('delayDuration', 4), ('shopperPos', -0.65), ('storeImage', 'image/superMarket.jpg'), ('storeSizeW', 1.3), ('storeSizeH', 0.45), ('repeatTimes', 999), ('delayMessage', 'Take some time to get to you')])
+17.2341 	DATA 	Keypress: q
+17.2380 	WARNING 	t of last frame was 23.30ms (=1/42)
+17.2380 	EXP 	blockBeginMsg: autoDraw = False
+17.2380 	EXP 	trialMessage: height = 0.05
+17.2380 	EXP 	trialMessage: height = 0.05
+17.2380 	EXP 	trialMessage: height = 0.05
+17.2380 	EXP 	trialMessage: text = 'Take some time to get to you'
+17.2380 	EXP 	storeImages: image = 'image/superMarket.jpg'
+17.2380 	EXP 	trialMessage: autoDraw = True
+17.2380 	EXP 	storeImages: autoDraw = True
+18.1200 	EXP 	Created image9 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image9.jpg', interpolate=True, mask=None, maskParams=None, name='image9', opacity=1.0, ori=0.0, pos=array([-0.27,  0.34]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+18.1240 	EXP 	Created image19 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image19.jpg', interpolate=True, mask=None, maskParams=None, name='image19', opacity=1.0, ori=0.0, pos=array([-0.39,  0.34]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+18.1283 	EXP 	Created image13 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image13.jpg', interpolate=True, mask=None, maskParams=None, name='image13', opacity=1.0, ori=0.0, pos=array([-0.51,  0.34]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+18.1322 	EXP 	Created image20 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image20.jpg', interpolate=True, mask=None, maskParams=None, name='image20', opacity=1.0, ori=0.0, pos=array([-0.27,  0.21]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+18.1362 	EXP 	Created image14 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image14.jpg', interpolate=True, mask=None, maskParams=None, name='image14', opacity=1.0, ori=0.0, pos=array([-0.39,  0.21]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+18.1400 	EXP 	Created image3 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image3.jpg', interpolate=True, mask=None, maskParams=None, name='image3', opacity=1.0, ori=0.0, pos=array([-0.51,  0.21]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+18.1437 	EXP 	Created image4 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image4.jpg', interpolate=True, mask=None, maskParams=None, name='image4', opacity=1.0, ori=0.0, pos=array([-0.27,  0.08]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+18.1474 	EXP 	Created image15 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image15.jpg', interpolate=True, mask=None, maskParams=None, name='image15', opacity=1.0, ori=0.0, pos=array([-0.39,  0.08]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+18.1534 	EXP 	Created image12 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image12.jpg', interpolate=True, mask=None, maskParams=None, name='image12', opacity=1.0, ori=0.0, pos=array([-0.51,  0.08]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+18.1576 	EXP 	Created image8 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image8.jpg', interpolate=True, mask=None, maskParams=None, name='image8', opacity=1.0, ori=0.0, pos=array([-0.51, -0.05]), size=array([0.1, 0.1]), texRes=128.0, units='height', win=Window(...))
+18.1580 	EXP 	Created sequence: sequential, trialTypes=1, nReps=999, seed=None
+18.1604 	EXP 	New trial (rep=0, index=0): None
+18.1639 	DATA 	Keypress: q
+18.1724 	WARNING 	Multiple dropped frames have occurred - I'll stop bothering you about them!
+18.1724 	EXP 	trialMessage: autoDraw = False
+18.1724 	EXP 	storeImages: autoDraw = False
+18.1724 	EXP 	image1: autoDraw = True
+18.1724 	EXP 	image2: autoDraw = True
+18.1724 	EXP 	image3: autoDraw = True
+18.1724 	EXP 	image4: autoDraw = True
+18.1724 	EXP 	image5: autoDraw = True
+18.1724 	EXP 	image6: autoDraw = True
+18.1724 	EXP 	image7: autoDraw = True
+18.1724 	EXP 	image8: autoDraw = True
+18.1724 	EXP 	image9: autoDraw = True
+18.1724 	EXP 	image10: autoDraw = True
+18.1724 	EXP 	image11: autoDraw = True
+18.1724 	EXP 	image12: autoDraw = True
+18.1724 	EXP 	image13: autoDraw = True
+18.1724 	EXP 	image14: autoDraw = True
+18.1724 	EXP 	image15: autoDraw = True
+18.1724 	EXP 	image16: autoDraw = True
+18.1724 	EXP 	image17: autoDraw = True
+18.1724 	EXP 	image18: autoDraw = True
+18.1724 	EXP 	image19: autoDraw = True
+18.1724 	EXP 	image20: autoDraw = True
+18.1724 	EXP 	shoppingbasket: autoDraw = True
+18.1724 	EXP 	shelf1: autoDraw = True
+18.1724 	EXP 	shelf2: autoDraw = True
+18.1724 	EXP 	shelf3: autoDraw = True
+18.1724 	EXP 	shelf4: autoDraw = True
+18.1724 	EXP 	shopper: autoDraw = True
+18.1724 	EXP 	kid: autoDraw = True
+20.5134 	EXP 	shoppingbasket: autoDraw = False
+20.5134 	EXP 	shelf1: autoDraw = False
+20.5134 	EXP 	shelf2: autoDraw = False
+20.5134 	EXP 	shelf3: autoDraw = False
+20.5134 	EXP 	shelf4: autoDraw = False
+20.5134 	EXP 	shopper: autoDraw = False
+20.5134 	EXP 	kid: autoDraw = False
+20.5134 	EXP 	image1: autoDraw = False
+20.5134 	EXP 	image2: autoDraw = False
+20.5134 	EXP 	image3: autoDraw = False
+20.5134 	EXP 	image4: autoDraw = False
+20.5134 	EXP 	image5: autoDraw = False
+20.5134 	EXP 	image6: autoDraw = False
+20.5134 	EXP 	image7: autoDraw = False
+20.5134 	EXP 	image8: autoDraw = False
+20.5134 	EXP 	image9: autoDraw = False
+20.5134 	EXP 	image10: autoDraw = False
+20.5134 	EXP 	image11: autoDraw = False
+20.5134 	EXP 	image12: autoDraw = False
+20.5134 	EXP 	image13: autoDraw = False
+20.5134 	EXP 	image14: autoDraw = False
+20.5134 	EXP 	image15: autoDraw = False
+20.5134 	EXP 	image16: autoDraw = False
+20.5134 	EXP 	image17: autoDraw = False
+20.5134 	EXP 	image18: autoDraw = False
+20.5134 	EXP 	image19: autoDraw = False
+20.5134 	EXP 	image20: autoDraw = False
+20.5134 	EXP 	maskText: autoDraw = True
+20.5134 	EXP 	walkingShopper: autoDraw = True
+20.5134 	EXP 	kid2: autoDraw = True
+24.5067 	EXP 	maskText: autoDraw = False
+24.5067 	EXP 	walkingShopper: autoDraw = False
+24.5067 	EXP 	kid2: autoDraw = False
+24.5067 	EXP 	maskText: autoDraw = False
+24.5067 	EXP 	walkingShopper: autoDraw = False
+24.5067 	EXP 	kid2: autoDraw = False
+24.5067 	EXP 	list: autoDraw = True
+24.5067 	EXP 	image9: autoDraw = True
+24.5067 	EXP 	image19: autoDraw = True
+24.5067 	EXP 	image13: autoDraw = True
+24.5067 	EXP 	image20: autoDraw = True
+24.5067 	EXP 	image14: autoDraw = True
+24.5067 	EXP 	image3: autoDraw = True
+24.5067 	EXP 	image4: autoDraw = True
+24.5067 	EXP 	image15: autoDraw = True
+24.5067 	EXP 	image12: autoDraw = True
+24.5067 	EXP 	image8: autoDraw = True
+24.5067 	EXP 	goRight: autoDraw = True
+30.6584 	EXP 	New trial (rep=1, index=0): None
+30.6650 	EXP 	goRight: autoDraw = False
+30.6650 	EXP 	image9: autoDraw = False
+30.6650 	EXP 	image19: autoDraw = False
+30.6650 	EXP 	image13: autoDraw = False
+30.6650 	EXP 	image20: autoDraw = False
+30.6650 	EXP 	image14: autoDraw = False
+30.6650 	EXP 	image3: autoDraw = False
+30.6650 	EXP 	image4: autoDraw = False
+30.6650 	EXP 	image15: autoDraw = False
+30.6650 	EXP 	image12: autoDraw = False
+30.6650 	EXP 	image8: autoDraw = False
+30.6650 	EXP 	list: autoDraw = False
+30.6650 	EXP 	image1: autoDraw = True
+30.6650 	EXP 	image2: autoDraw = True
+30.6650 	EXP 	image3: autoDraw = True
+30.6650 	EXP 	image4: autoDraw = True
+30.6650 	EXP 	image5: autoDraw = True
+30.6650 	EXP 	image6: autoDraw = True
+30.6650 	EXP 	image7: autoDraw = True
+30.6650 	EXP 	image8: autoDraw = True
+30.6650 	EXP 	image9: autoDraw = True
+30.6650 	EXP 	image10: autoDraw = True
+30.6650 	EXP 	image11: autoDraw = True
+30.6650 	EXP 	image12: autoDraw = True
+30.6650 	EXP 	image13: autoDraw = True
+30.6650 	EXP 	image14: autoDraw = True
+30.6650 	EXP 	image15: autoDraw = True
+30.6650 	EXP 	image16: autoDraw = True
+30.6650 	EXP 	image17: autoDraw = True
+30.6650 	EXP 	image18: autoDraw = True
+30.6650 	EXP 	image19: autoDraw = True
+30.6650 	EXP 	image20: autoDraw = True
+30.6650 	EXP 	shoppingbasket: autoDraw = True
+30.6650 	EXP 	shelf1: autoDraw = True
+30.6650 	EXP 	shelf2: autoDraw = True
+30.6650 	EXP 	shelf3: autoDraw = True
+30.6650 	EXP 	shelf4: autoDraw = True
+30.6650 	EXP 	shopper: autoDraw = True
+30.6650 	EXP 	kid: autoDraw = True
+36.2859 	EXP 	Created image16 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image16.jpg', interpolate=True, mask=None, maskParams=None, name='image16', opacity=1.0, ori=0.0, pos=array([ 0.1 , -0.34]), size=array([0.07, 0.07]), texRes=128.0, units='height', win=Window(...))
+36.2859 	EXP 	Sound  stopped
+36.2860 	EXP 	Sound  stopped
+36.2860 	EXP 	Sound  started
+37.9182 	EXP 	Created image16 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image16.jpg', interpolate=True, mask=None, maskParams=None, name='image16', opacity=1.0, ori=0.0, pos=array([ 0.19, -0.34]), size=array([0.07, 0.07]), texRes=128.0, units='height', win=Window(...))
+37.9183 	EXP 	Sound  reached end of file
+37.9183 	EXP 	Sound  started
+39.0075 	EXP 	Created image11 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image11.jpg', interpolate=True, mask=None, maskParams=None, name='image11', opacity=1.0, ori=0.0, pos=array([ 0.28, -0.34]), size=array([0.07, 0.07]), texRes=128.0, units='height', win=Window(...))
+39.0076 	EXP 	Sound  reached end of file
+39.0076 	EXP 	Sound  started
+40.1183 	EXP 	Created image1 = ImageStim(__class__=<class 'psychopy.visual.image.ImageStim'>, anchor=('center', 'center'), autoLog=True, color=array([1, 1, 1]), colorSpace='rgb', contrast=1.0, depth=0.0, flipHoriz=False, flipVert=False, image='image/image1.jpg', interpolate=True, mask=None, maskParams=None, name='image1', opacity=1.0, ori=0.0, pos=array([ 0.37, -0.34]), size=array([0.07, 0.07]), texRes=128.0, units='height', win=Window(...))
+40.1183 	EXP 	Sound  reached end of file
+40.1184 	EXP 	Sound  started
+41.2879 	EXP 	shoppingbasket: autoDraw = False
+41.2879 	EXP 	shelf1: autoDraw = False
+41.2879 	EXP 	shelf2: autoDraw = False
+41.2879 	EXP 	shelf3: autoDraw = False
+41.2879 	EXP 	shelf4: autoDraw = False
+41.2879 	EXP 	shopper: autoDraw = False
+41.2879 	EXP 	kid: autoDraw = False
+41.2879 	EXP 	image1: autoDraw = False
+41.2879 	EXP 	image2: autoDraw = False
+41.2879 	EXP 	image3: autoDraw = False
+41.2879 	EXP 	image4: autoDraw = False
+41.2879 	EXP 	image5: autoDraw = False
+41.2879 	EXP 	image6: autoDraw = False
+41.2879 	EXP 	image7: autoDraw = False
+41.2879 	EXP 	image8: autoDraw = False
+41.2879 	EXP 	image9: autoDraw = False
+41.2879 	EXP 	image10: autoDraw = False
+41.2879 	EXP 	image11: autoDraw = False
+41.2879 	EXP 	image12: autoDraw = False
+41.2879 	EXP 	image13: autoDraw = False
+41.2879 	EXP 	image14: autoDraw = False
+41.2879 	EXP 	image15: autoDraw = False
+41.2879 	EXP 	image16: autoDraw = False
+41.2879 	EXP 	image17: autoDraw = False
+41.2879 	EXP 	image18: autoDraw = False
+41.2879 	EXP 	image19: autoDraw = False
+41.2879 	EXP 	image20: autoDraw = False
+41.2879 	EXP 	maskText: autoDraw = True
+41.2879 	EXP 	walkingShopper: autoDraw = True
+41.2879 	EXP 	kid2: autoDraw = True
+45.2879 	EXP 	maskText: autoDraw = False
+45.2879 	EXP 	walkingShopper: autoDraw = False
+45.2879 	EXP 	kid2: autoDraw = False
+45.2879 	EXP 	maskText: autoDraw = False
+45.2879 	EXP 	walkingShopper: autoDraw = False
+45.2879 	EXP 	kid2: autoDraw = False
+45.2879 	EXP 	list: autoDraw = True
+45.2879 	EXP 	image9: autoDraw = True
+45.2879 	EXP 	image19: autoDraw = True
+45.2879 	EXP 	image13: autoDraw = True
+45.2879 	EXP 	image20: autoDraw = True
+45.2879 	EXP 	image14: autoDraw = True
+45.2879 	EXP 	image3: autoDraw = True
+45.2879 	EXP 	image4: autoDraw = True
+45.2879 	EXP 	image15: autoDraw = True
+45.2879 	EXP 	image12: autoDraw = True
+45.2879 	EXP 	image8: autoDraw = True
+45.2879 	EXP 	goRight: autoDraw = True
+752.9209 	DATA 	Keypress: escape
+753.7097 	EXP 	window1: mouseVisible = True
