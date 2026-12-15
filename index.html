@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Shopping Game">
+<title>Shopping Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<!--
+  Shopping Game (Experiment 1) - HTML/JavaScript port of wm_tap 2.0 (PsychoPy 2022.2.5).
+  Put this file in the SAME folder as animalList.csv, blockOrderA.csv, blockOrderB.csv,
+  the condition CSVs, and the "image" and "sound" folders, then serve the folder
+  (e.g. GitHub Pages). It will not work when opened directly as a file (file://).
+  The program logic follows the PsychoPy script; licensed GPL-3.0 like the original.
+-->
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: #808080; color: #222;
+    font-family: "Open Sans", -apple-system, system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  body { position: fixed; top: 0; left: 0; right: 0; bottom: 0; }
+  #stage { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #gjv { position: absolute; object-fit: fill; pointer-events: none; opacity: 0; background: transparent; }
+
+  .panel {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 20;
+    overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    background: #808080; display: flex; justify-content: center; align-items: flex-start;
+  }
+  .panel[hidden] { display: none; }
+  .card {
+    background: #fff; border-radius: 14px; margin: 40px 16px; padding: 28px 30px 24px;
+    width: 100%; max-width: 560px; box-shadow: 0 8px 30px rgba(0,0,0,.18);
+    -webkit-user-select: text; user-select: text;
+  }
+  h1 { font-size: 26px; margin: 0 0 2px; font-weight: 600; }
+  h2 { font-size: 16px; margin: 26px 0 8px; font-weight: 600; }
+  .sub { margin: 0 0 22px; color: #666; font-size: 14px; }
+  .field { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; margin: 10px 0; font-size: 16px; }
+  .field input, .field select {
+    font: inherit; font-size: 17px; padding: 9px 10px; border: 1px solid #bbb; border-radius: 8px;
+    background: #fff; width: 100%; box-sizing: border-box;
+  }
+  .field input { -webkit-appearance: none; appearance: none; }
+  details { margin: 14px 0 4px; font-size: 15px; }
+  summary { cursor: pointer; color: #444; font-weight: 600; padding: 4px 0; }
+  .check { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
+  .check input { width: 22px; height: 22px; }
+  #status { margin: 16px 0; font-size: 14px; line-height: 1.45; padding: 10px 12px; border-radius: 8px; background: #f3f3f3; }
+  #status.ok { background: #e8f5e9; color: #1b5e20; }
+  #status.bad { background: #fdecea; color: #8a1c13; }
+  #status ul { margin: 6px 0 0; padding-left: 20px; }
+  button {
+    font: inherit; font-size: 17px; font-weight: 600; border: 0; border-radius: 10px;
+    padding: 12px 22px; cursor: pointer; touch-action: manipulation;
+  }
+  .primary { background: #1f6feb; color: #fff; width: 100%; padding: 15px; font-size: 19px; }
+  .primary:disabled { background: #9db8e6; }
+  .secondary { background: #e9e9e9; color: #222; }
+  .small { font-size: 14px; padding: 7px 12px; }
+  .help { font-size: 13.5px; color: #555; line-height: 1.5; margin-top: 18px; }
+  .help b { color: #333; }
+  .sess { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #eee; font-size: 13.5px; }
+  .sess .name { word-break: break-all; }
+  .sess .meta { color: #777; font-size: 12px; }
+  .sess .btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+  #xbtns { position: absolute; top: 0; left: 0; right: 0; z-index: 10; pointer-events: none; display: none; }
+  body.running.showbtns #xbtns { display: block; }
+  #xbtns button {
+    position: absolute; top: 10px; pointer-events: auto; background: rgba(0,0,0,.35); color: #fff;
+    font-size: 15px; padding: 9px 14px; border-radius: 9px;
+  }
+  #xNext { right: 10px; } #xSkip { left: 10px; } #xQuit { left: 50%; transform: translateX(-50%); background: rgba(120,0,0,.35) !important; }
+
+  #rotate {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 40; display: none;
+    background: #333; color: #fff; font-size: 24px; align-items: center; justify-content: center; text-align: center; padding: 30px;
+  }
+  @media (orientation: portrait) { body.running #rotate { display: flex; } }
+
+  #quitMenu { background: rgba(0,0,0,.55); align-items: center; z-index: 30; }
+  #quitMenu .card { max-width: 420px; margin: 0 16px; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<video id="gjv" playsinline webkit-playsinline preload="auto" loop></video>
+
+<div id="xbtns">
+  <button id="xSkip" type="button">End block (p)</button>
+  <button id="xQuit" type="button">Quit (Esc)</button>
+  <button id="xNext" type="button">Next (q) ▶</button>
+</div>
+
+<div id="setup" class="panel">
+  <div class="card">
+    <h1>Shopping Game</h1>
+    <p class="sub">Experiment 1 · web version of wm_tap 2.0</p>
+    <div class="field"><label for="f-participant">participant</label><input id="f-participant" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <div class="field"><label for="f-session">session</label><input id="f-session" value="001" autocomplete="off"></div>
+    <div class="field"><label for="f-order">order</label><select id="f-order"><option>A</option><option>B</option></select></div>
+    <details>
+      <summary>Display and controls</summary>
+      <div class="field"><label for="f-layout">layout</label>
+        <select id="f-layout">
+          <option value="original">Same as the 1366×768 original (recommended)</option>
+          <option value="fill">Fill the screen height</option>
+        </select></div>
+      <label class="check"><input type="checkbox" id="f-buttons"> Show experimenter buttons on screen (handy for testing)</label>
+    </details>
+    <div id="status">Checking files…</div>
+    <button id="startBtn" class="primary" type="button" disabled>Start</button>
+    <div class="help">
+      <b>Experimenter controls</b> (replace the keyboard keys of the PsychoPy version):<br>
+      • <b>Continue</b> (q): double-tap the <b>top-right</b> corner.<br>
+      • <b>End the current block</b> (p, on the sticker screen): double-tap the <b>top-left</b> corner.<br>
+      • <b>Quit and save</b> (Esc): press and hold the <b>top-left</b> corner for 2 seconds.<br>
+      A Bluetooth keyboard also works (q / p / Esc). Data are saved on this iPad after every trial,
+      and you can download or share the CSV file at the end or from the list below.
+    </div>
+    <h2>Data saved on this device</h2>
+    <div id="sessions"></div>
+  </div>
+</div>
+
+<div id="done" class="panel" hidden>
+  <div class="card">
+    <h1 id="doneTitle">Session finished</h1>
+    <p class="sub" id="doneSub"></p>
+    <div class="row">
+      <button id="dlBtn" class="primary" type="button">Download data (CSV)</button>
+    </div>
+    <div class="row">
+      <button id="shareBtn" class="secondary" type="button">Share / Save to Files…</button>
+      <button id="newBtn" class="secondary" type="button">New session</button>
+    </div>
+    <p class="help">A copy is also kept in this browser on this iPad and listed on the start screen.</p>
+  </div>
+</div>
+
+<div id="quitMenu" class="panel" hidden>
+  <div class="card">
+    <h1>Quit the experiment?</h1>
+    <p class="sub">The data collected so far will be saved.</p>
+    <div class="row" style="justify-content:center">
+      <button id="resumeBtn" class="secondary" type="button">Resume</button>
+      <button id="quitBtn" class="primary" style="width:auto" type="button">Quit and save</button>
+    </div>
+  </div>
+</div>
+
+<div id="rotate">Please turn the iPad to landscape.</div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   Constants copied from the PsychoPy script (wm_tap2.0_lastrun.py)
+   ===================================================================== */
+var EXP_NAME = 'wm';
+var PORT_VERSION = 'html-1.0 (port of PsychoPy 2022.2.5 script)';
+var ORIGINAL_ASPECT = 1366 / 768;
+var BG = '#808080';                       // PsychoPy color [0,0,0] in rgb space = mid grey
+
+var IMG_PATHS = {
+  adultAndKid: 'image/adultAndKid.jpg',
+  basket: 'image/basket.png',
+  shelf: 'image/shelf.png',
+  shopper: 'image/shopper.jpg',
+  kid: 'image/kidSmall.png',
+  walkShopper: 'image/walkShopper.png',
+  shopList: 'image/shopList.png',
+  right: 'image/right.jpg',
+  goodJob: 'image/goodJob.jpg',
+  cross: 'image/cross.jpg'
+};
+var SOUND_PATHS = { correct: 'sound/correctPick.wav', wrong: 'sound/wrongPick.wav' };
+var VIDEO_PATH = 'image/goodJob.mp4';
+
+// positions of the 10 items on the shopping list (template)
+var shopPosX = [-0.27, -0.39, -0.51, -0.27, -0.39, -0.51, -0.27, -0.39, -0.51, -0.51];
+var shopPosY = [0.34, 0.34, 0.34, 0.21, 0.21, 0.21, 0.08, 0.08, 0.08, -0.05];
+// sticker (star) positions
+var starsPosX = [0.12, 0.18, 0.24, 0.30, 0.36, 0.42, 0.48, 0.54, 0.60, 0.66,
+                 0.12, 0.18, 0.24, 0.30, 0.36, 0.42, 0.48, 0.54, 0.60, 0.66];
+var starsPosY = [0.46, 0.46, 0.46, 0.46, 0.46, 0.46, 0.46, 0.46, 0.46, 0.46,
+                 0.41, 0.41, 0.41, 0.41, 0.41, 0.41, 0.41, 0.41, 0.41, 0.41];
+// positions in the basket (reset at the start of every "working" routine)
+var CART_X = [0.10, 0.19, 0.28, 0.37, 0.46, 0.10, 0.19, 0.28, 0.37, 0.46,
+              0.10, 0.19, 0.28, 0.37, 0.46, 0.10, 0.19, 0.28, 0.37, 0.46];
+var CART_Y = [-0.34, -0.34, -0.34, -0.34, -0.34, -0.42, -0.42, -0.42, -0.42, -0.42,
+              -0.34, -0.34, -0.34, -0.34, -0.34, -0.42, -0.42, -0.42, -0.42, -0.42];
+// PsychoPy's built-in 'star7' shape
+var STAR7 = [[0.0, 0.5], [0.09, 0.18], [0.39, 0.31], [0.19, 0.04], [0.49, -0.11], [0.16, -0.12],
+             [0.22, -0.45], [0.0, -0.2], [-0.22, -0.45], [-0.16, -0.12], [-0.49, -0.11],
+             [-0.19, 0.04], [-0.39, 0.31], [-0.09, 0.18]];
+
+/* =====================================================================
+   Small helpers
+   ===================================================================== */
+function $(id) { return document.getElementById(id); }
+function normPath(p) { return String(p == null ? '' : p).trim().replace(/\\/g, '/').replace(/^\.\//, ''); }
+function baseName(p) { return normPath(p).split('/').pop(); }
+// try 'image/x.png' first, then 'x.png' (for files uploaded without their folder)
+function altPaths(p) { p = normPath(p); var b = baseName(p); return b && b !== p ? [p, b] : [p]; }
+function txt(v) { return String(v == null ? '' : v).replace(/\\n/g, '\n'); }
+function num(v, dflt) { var n = Number(v); return (v === null || v === '' || isNaN(n)) ? dflt : n; }
+function shuffle(a) {
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+function pad(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; }
+function dateStr(d) { // like PsychoPy data.getDateStr(): 2026-12-15_18h14.05.123
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2) + '_' +
+    pad(d.getHours(), 2) + 'h' + pad(d.getMinutes(), 2) + '.' + pad(d.getSeconds(), 2) + '.' + pad(d.getMilliseconds(), 3);
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+/* =====================================================================
+   CSV reading (like data.importConditions) and writing
+   ===================================================================== */
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  var firstLine = text.split('\n')[0];
+  var delim = (firstLine.indexOf(',') < 0 && firstLine.indexOf(';') >= 0) ? ';' : ',';
+  var rows = [], row = [], field = '', inQ = false, i = 0, c;
+  while (i < text.length) {
+    c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i += 2; continue; } inQ = false; i++; continue; }
+      field += c; i++; continue;
+    }
+    if (c === '"') { inQ = true; i++; continue; }
+    if (c === delim) { row.push(field); field = ''; i++; continue; }
+    if (c === '\r') { i++; continue; }
+    if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+    field += c; i++;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function convertCell(v) {
+  var s = v.trim();
+  if (s === '') return null;
+  if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) return Number(s);
+  return v;
+}
+function importConditions(text) {
+  var rows = parseCSV(text);
+  if (!rows.length) return [];
+  var header = rows[0].map(function (h) { return h.trim(); });
+  var out = [];
+  for (var r = 1; r < rows.length; r++) {
+    var cells = rows[r];
+    if (cells.every(function (c) { return c.trim() === ''; })) continue;
+    var obj = {};
+    for (var k = 0; k < header.length; k++) { if (header[k]) obj[header[k]] = convertCell(cells[k] == null ? '' : cells[k]); }
+    out.push(obj);
+  }
+  return out;
+}
+function pyRepr(v) { // write lists the way PsychoPy/Python does: ['a', 'b'] / [1.5, 2.25]
+  if (Array.isArray(v)) return '[' + v.map(pyRepr).join(', ') + ']';
+  if (typeof v === 'string') return "'" + v.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+  if (typeof v === 'boolean') return v ? 'True' : 'False';
+  if (v === null || v === undefined) return 'None';
+  return String(v);
+}
+function cell(v) {
+  if (v === undefined || v === null) return '';
+  var s = Array.isArray(v) ? pyRepr(v) : (typeof v === 'boolean' ? (v ? 'True' : 'False') : String(v));
+  if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+/* =====================================================================
+   Asset loading
+   ===================================================================== */
+var IMG = {};           // path -> {img, ok, promise}
+var SND = {};           // key -> AudioBuffer
+var DATA = null;        // {productList, blocks, conds}
+var videoOK = false, videoSrc = VIDEO_PATH;
+var actx = null;
+
+function loadImage(path) {
+  path = normPath(path);
+  if (IMG[path]) return IMG[path].promise;
+  var rec = { img: new Image(), ok: false, path: path };
+  rec.promise = new Promise(function (res) {
+    var tries = altPaths(path), k = 0;
+    rec.img.onload = function () { rec.ok = true; res(rec); };
+    rec.img.onerror = function () { k++; if (k < tries.length) rec.img.src = encodeURI(tries[k]); else res(rec); };
+    rec.img.src = encodeURI(tries[0]);
+  });
+  IMG[path] = rec;
+  return rec.promise;
+}
+function getImg(path) { var r = IMG[normPath(path)]; return (r && r.ok) ? r.img : null; }
+
+function fetchAny(path, opts) {
+  var tries = altPaths(path);
+  function go(i) {
+    return fetch(encodeURI(tries[i]), opts || { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      r.resolvedPath = tries[i];
+      return r;
+    }).catch(function (e) { if (i + 1 < tries.length) return go(i + 1); throw e; });
+  }
+  return go(0);
+}
+function fetchText(path) { return fetchAny(path).then(function (r) { return r.text(); }); }
+function ensureAudioCtx() {
+  if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { try { actx = new AC(); } catch (e) { actx = null; } } }
+  return actx;
+}
+function loadSound(key, path) {
+  var ctx = ensureAudioCtx();
+  if (!ctx) return Promise.resolve(false);
+  return fetchAny(path).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+    return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); });
+  }).then(function (buf) { SND[key] = buf; return true; }).catch(function () { return false; });
+}
+
+function requiredCols(rows, cols, file, warnings) {
+  if (!rows || !rows.length) { warnings.push(file + ' has no rows'); return; }
+  cols.forEach(function (c) { if (!(c in rows[0])) warnings.push(file + ': column "' + c + '" not found'); });
+}
+
+function loadAll(order) {
+  var missing = [], warnings = [];
+  var D = { productList: null, blocks: null, conds: {} };
+  var imgList = [];
+  Object.keys(IMG_PATHS).forEach(function (k) { imgList.push(IMG_PATHS[k]); });
+
+  var p1 = fetchText('animalList.csv').then(function (t) {
+    D.productList = importConditions(t);
+    requiredCols(D.productList, ['imageName', 'animalImage', 'PositionX', 'PositionY'], 'animalList.csv', warnings);
+    D.productList.forEach(function (p) { imgList.push(p.animalImage); });
+  }).catch(function () { missing.push('animalList.csv'); });
+
+  var blockFile = 'blockOrder' + order + '.csv';
+  var p2 = fetchText(blockFile).then(function (t) {
+    D.blocks = importConditions(t);
+    requiredCols(D.blocks, ['blockMsg', 'condsFile'], blockFile, warnings);
+    var files = [];
+    D.blocks.forEach(function (b) { var f = normPath(b.condsFile); if (f && files.indexOf(f) < 0) files.push(f); });
+    return Promise.all(files.map(function (f) {
+      return fetchText(f).then(function (t) {
+        D.conds[f] = importConditions(t);
+        requiredCols(D.conds[f], ['delayMessage', 'storeImage', 'storeSizeW', 'storeSizeH', 'repeatTimes',
+          'delayDuration', 'shopperPos', 'realOrNot'], f, warnings);
+        D.conds[f].forEach(function (c) { if (c.storeImage) imgList.push(c.storeImage); });
+      }).catch(function () { missing.push(f); });
+    }));
+  }).catch(function () { missing.push(blockFile); });
+
+  return Promise.all([p1, p2]).then(function () {
+    var uniq = [];
+    imgList.forEach(function (p) { p = normPath(p); if (p && uniq.indexOf(p) < 0) uniq.push(p); });
+    var pImgs = Promise.all(uniq.map(loadImage)).then(function (recs) {
+      recs.forEach(function (r) { if (!r.ok) missing.push(r.path); });
+    });
+    var pSnd = Promise.all(Object.keys(SOUND_PATHS).map(function (k) {
+      if (SND[k]) return true;
+      return loadSound(k, SOUND_PATHS[k]).then(function (ok) { if (!ok) missing.push(SOUND_PATHS[k]); });
+    }));
+    var pVid = fetchAny(VIDEO_PATH, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      videoOK = true; videoSrc = r.resolvedPath;
+    }).catch(function () { videoOK = false; missing.push(VIDEO_PATH); });
+    var pFont = (document.fonts && document.fonts.load) ? document.fonts.load('20px "Open Sans"').catch(function () {}) : null;
+    return Promise.all([pImgs, pSnd, pVid, pFont]);
+  }).then(function () {
+    return { data: D, missing: missing, warnings: warnings };
+  });
+}
+
+/* =====================================================================
+   Sound and video
+   ===================================================================== */
+var playingSrc = {};
+function stopSound(k) { if (playingSrc[k]) { try { playingSrc[k].stop(0); } catch (e) {} playingSrc[k] = null; } }
+function playSound(k) {
+  if (!actx || !SND[k]) return;
+  if (actx.state !== 'running' && actx.resume) actx.resume();
+  var s = actx.createBufferSource(); s.buffer = SND[k]; s.connect(actx.destination); s.start(0); playingSrc[k] = s;
+}
+function unlockMedia() {
+  var ctx = ensureAudioCtx();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (ctx) {
+    if (ctx.resume) ctx.resume();
+    try { var b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (e) {}
+  }
+  var v = $('gjv');
+  if (videoOK) {
+    if (!v.getAttribute('src')) v.src = encodeURI(videoSrc);
+    v.muted = false;
+    try {
+      var p = v.play();               // iPad: the first play() must happen inside a tap
+      if (p && p.then) p.then(function () { v.pause(); v.currentTime = 0; }).catch(function () {});
+      else { v.pause(); }
+    } catch (e) {}
+  }
+}
+function startVideo() {
+  if (!videoOK) return;
+  var v = $('gjv');
+  positionVideo();
+  try { v.currentTime = 0; } catch (e) {}
+  v.style.opacity = '1';
+  v.muted = false;
+  var p = v.play();
+  if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); });
+}
+function hideVideo() { $('gjv').style.opacity = '0'; }
+function stopVideo() { var v = $('gjv'); v.style.opacity = '0'; try { v.pause(); } catch (e) {} }
+
+/* =====================================================================
+   Drawing in PsychoPy "height" units: (0,0) = centre, y up, screen height = 1
+   ===================================================================== */
+var cv = $('stage'), ctx = cv.getContext('2d');
+var G = { W: 0, H: 0, unit: 1, cx: 0, cy: 0 };
+var layoutMode = 'original';
+
+function resize() {
+  var dpr = window.devicePixelRatio || 1;
+  var W = window.innerWidth, H = window.innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  G.W = W; G.H = H; G.cx = W / 2; G.cy = H / 2;
+  G.unit = layoutMode === 'original' ? Math.min(H, W / ORIGINAL_ASPECT) : H;
+  positionVideo();
+  lastDrawn = null;
+}
+function X(x) { return G.cx + x * G.unit; }
+function Y(y) { return G.cy - y * G.unit; }
+
+function drawImg(src, x, y, w, h, label) {
+  var pw = w * G.unit, ph = h * G.unit, px = X(x) - pw / 2, py = Y(y) - ph / 2;
+  if (src) { ctx.drawImage(src, px, py, pw, ph); return; }
+  // placeholder for a missing image (only seen if a file failed to load)
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(px, py, pw, ph);
+  ctx.strokeStyle = '#c00'; ctx.lineWidth = 1; ctx.strokeRect(px, py, pw, ph);
+  if (label) {
+    ctx.fillStyle = '#300'; ctx.font = Math.max(9, Math.min(14, ph / 4)) + 'px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(label).slice(0, 18), px + pw / 2, py + ph / 2);
+  }
+  ctx.restore();
+}
+function drawPath(path, x, y, w, h) { drawImg(getImg(path), x, y, w, h, normPath(path).split('/').pop()); }
+
+function drawText(str, x, y, h, color, wrapU) {
+  str = txt(str);
+  var fs = h * G.unit, maxW = (wrapU || 1) * G.unit;
+  ctx.font = fs + 'px "Open Sans", -apple-system, system-ui, sans-serif';
+  ctx.fillStyle = color || 'white'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var lines = [];
+  str.split('\n').forEach(function (para) {
+    var words = para.split(' '), line = '';
+    words.forEach(function (w) {
+      var test = line ? line + ' ' + w : w;
+      if (line && ctx.measureText(test).width > maxW) { lines.push(line); line = w; } else line = test;
+    });
+    lines.push(line);
+  });
+  var lh = fs * 1.3, top = Y(y) - (lines.length - 1) * lh / 2;
+  for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], X(x), top + i * lh);
+}
+function drawStar(x, y, size) {
+  ctx.beginPath();
+  for (var i = 0; i < STAR7.length; i++) {
+    var px = X(x + STAR7[i][0] * size), py = Y(y + STAR7[i][1] * size);
+    if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+  }
+  ctx.closePath(); ctx.fillStyle = 'yellow'; ctx.fill();
+  ctx.lineWidth = 1; ctx.strokeStyle = 'gold'; ctx.stroke();
+}
+
+// image with 'image/cross.jpg' used as a PsychoPy mask (mask luminance -> opacity)
+var maskCache = {};
+function maskedImg(path) {
+  path = normPath(path);
+  if (path in maskCache) return maskCache[path];
+  var im = getImg(path), mk = getImg(IMG_PATHS.cross), out = null;
+  if (im && mk) {
+    try {
+      var N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+      var g = c.getContext('2d'); g.drawImage(im, 0, 0, N, N);
+      var m = document.createElement('canvas'); m.width = m.height = N;
+      var mg = m.getContext('2d'); mg.drawImage(mk, 0, 0, N, N);
+      var a = g.getImageData(0, 0, N, N), b = mg.getImageData(0, 0, N, N);
+      for (var i = 0; i < a.data.length; i += 4) {
+        var lum = 0.299 * b.data[i] + 0.587 * b.data[i + 1] + 0.114 * b.data[i + 2];
+        a.data[i + 3] = a.data[i + 3] * lum / 255;
+      }
+      g.putImageData(a, 0, 0); out = c;
+    } catch (e) { out = null; }
+  }
+  maskCache[path] = out;
+  return out;
+}
+function drawFound(path, x, y, w, h) {
+  var m = maskedImg(path);
+  if (m) { drawImg(m, x, y, w, h); return; }
+  drawPath(path, x, y, w, h); // fallback: draw a red X over the item
+  ctx.save(); ctx.strokeStyle = 'red'; ctx.lineWidth = Math.max(2, 0.008 * G.unit); ctx.beginPath();
+  ctx.moveTo(X(x - w / 2), Y(y + h / 2)); ctx.lineTo(X(x + w / 2), Y(y - h / 2));
+  ctx.moveTo(X(x + w / 2), Y(y + h / 2)); ctx.lineTo(X(x - w / 2), Y(y - h / 2)); ctx.stroke(); ctx.restore();
+}
+// shopping-list picture tinted 'burlywood' (PsychoPy multiplies the image by the colour)
+var tintCache = null;
+function tintedList() {
+  if (tintCache !== null) return tintCache || null;
+  var im = getImg(IMG_PATHS.shopList);
+  if (!im) { tintCache = false; return null; }
+  try {
+    var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    var g = c.getContext('2d');
+    g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(222,184,135)'; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
+    tintCache = c;
+  } catch (e) { tintCache = im; }
+  return tintCache;
+}
+function hit(u, x, y, w, h) { return Math.abs(u.x - x) <= w / 2 && Math.abs(u.y - y) <= h / 2; }
+
+function positionVideo() {
+  var v = $('gjv'), w = 0.4 * G.unit, h = 0.3 * G.unit;
+  v.style.left = (X(0) - w / 2) + 'px'; v.style.top = (Y(0.2) - h / 2) + 'px';
+  v.style.width = w + 'px'; v.style.height = h + 'px';
+}
+
+/* =====================================================================
+   Routine engine (one routine at a time, drawn every screen refresh)
+   ===================================================================== */
+var current = null, lastDrawn = null, expStart = 0, frameTimes = [], lastFrameT = 0;
+
+function runRoutine(r) {
+  return new Promise(function (resolve) {
+    r.resolve = resolve; r.t0 = null; r.frameN = -1; r.t = 0; r.ended = false;
+    current = r;
+    if (r.begin) r.begin();
+  });
+}
+function endRoutine(r) {
+  if (r.ended) return;
+  r.ended = true;
+  r.tEnd = rTime(r);
+  if (current === r) current = null;
+  if (r.end) r.end();
+  r.resolve();
+}
+function r4(x) { return Math.round(x * 10000) / 10000; }
+function rTime(r) { return r.t0 == null ? 0 : r4(Math.max(0, (performance.now() - r.t0) / 1000)); }
+function globalTime() { return r4((performance.now() - expStart) / 1000); }
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (lastFrameT) { frameTimes.push(now - lastFrameT); if (frameTimes.length > 120) frameTimes.shift(); }
+  lastFrameT = now;
+  var r = current;
+  updateXButtons(r);
+  if (!r) return;
+  if (r.t0 == null) { r.t0 = now; if (r.name) addData(r.name + '.started', globalTime()); }
+  r.frameN++;
+  r.t = (now - r.t0) / 1000;
+  if (r.frame) r.frame(r.t);
+  if (current !== r) return;
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, G.W, G.H);
+  r.draw(r.t);
+  lastDrawn = r;
+}
+function measuredFrameRate() {
+  if (frameTimes.length < 20) return null;
+  var s = frameTimes.slice().sort(function (a, b) { return a - b; });
+  var med = s[Math.floor(s.length / 2)];
+  return med > 0 ? Math.round(1000 / med * 100) / 100 : null;
+}
+
+/* ---------- input: taps, keyboard, experimenter corners ---------- */
+var quitOpen = false, showButtons = false, lastTR = 0, lastTL = 0, lpTimer = null;
+
+function sendKey(k) {
+  if (quitOpen || !running) return;
+  if (k === 'escape') { openQuit(); return; }
+  var r = current;
+  if (r && r.onKey) r.onKey(k);
+}
+document.addEventListener('keydown', function (e) {
+  if (!running) return;
+  var k = (e.key || '').toLowerCase();
+  if (k === 'esc') k = 'escape';
+  if (k === 'q' || k === 'p' || k === 'escape') { e.preventDefault(); sendKey(k); }
+});
+
+function onPointerDown(clientX, clientY) {
+  if (!running || quitOpen) return;
+  if (actx && actx.state !== 'running' && actx.resume) actx.resume();
+  var now = performance.now(), zone = Math.max(70, Math.min(G.W, G.H) * 0.12);
+  if (!showButtons) {
+    if (clientX > G.W - zone && clientY < zone) {                 // top-right: double tap = q
+      if (now - lastTR < 500) { lastTR = 0; sendKey('q'); return; }
+      lastTR = now;
+    } else if (clientX < zone && clientY < zone) {                // top-left: double tap = p, hold = quit
+      if (now - lastTL < 500) { lastTL = 0; sendKey('p'); }
+      else lastTL = now;
+      clearTimeout(lpTimer); lpTimer = setTimeout(openQuit, 2000);
+    }
+  }
+  var r = current;
+  if (r && r.onTap) r.onTap({ x: (clientX - G.cx) / G.unit, y: (G.cy - clientY) / G.unit });
+}
+function onPointerUp() { clearTimeout(lpTimer); }
+if (window.PointerEvent) {
+  cv.addEventListener('pointerdown', function (e) { e.preventDefault(); onPointerDown(e.clientX, e.clientY); });
+  cv.addEventListener('pointerup', onPointerUp); cv.addEventListener('pointercancel', onPointerUp);
+} else {
+  cv.addEventListener('touchstart', function (e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) onPointerDown(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+  }, { passive: false });
+  cv.addEventListener('touchend', onPointerUp); cv.addEventListener('touchcancel', onPointerUp);
+  cv.addEventListener('mousedown', function (e) { onPointerDown(e.clientX, e.clientY); });
+  cv.addEventListener('mouseup', onPointerUp);
+}
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+document.addEventListener('contextmenu', function (e) { if (running) e.preventDefault(); });
+
+$('xNext').addEventListener('click', function () { sendKey('q'); });
+$('xSkip').addEventListener('click', function () { sendKey('p'); });
+$('xQuit').addEventListener('click', function () { sendKey('escape'); });
+var xbState = '';
+function updateXButtons(r) {
+  if (!showButtons) return;
+  var keys = (r && r.keys) || [];
+  var s = (keys.indexOf('q') >= 0 ? 'q' : '') + (keys.indexOf('p') >= 0 ? 'p' : '');
+  if (s === xbState) return;
+  xbState = s;
+  $('xNext').style.visibility = s.indexOf('q') >= 0 ? 'visible' : 'hidden';
+  $('xSkip').style.visibility = s.indexOf('p') >= 0 ? 'visible' : 'hidden';
+}
+
+function openQuit() { if (!running || quitOpen) return; quitOpen = true; $('quitMenu').hidden = false; }
+$('resumeBtn').addEventListener('click', function () { quitOpen = false; $('quitMenu').hidden = true; });
+$('quitBtn').addEventListener('click', function () { quitOpen = false; $('quitMenu').hidden = true; finish(false); });
+
+/* =====================================================================
+   Data (rows like PsychoPy's ExperimentHandler wide-text CSV)
+   ===================================================================== */
+var SESSION = null, rows = [], entry = {}, loops = [], expInfoCols = {};
+var STORE_KEY = 'shoppingGame.sessions.v1';
+
+function addData(k, v) { entry[k] = v; }
+function pushLoop(name) { var L = { name: name, thisRepN: 0, thisTrialN: 0, thisN: 0, thisIndex: 0, trial: null }; loops.push(L); return L; }
+function popLoop() { loops.pop(); }
+function setLoop(L, repN, trialN, n, index, trial) { L.thisRepN = repN; L.thisTrialN = trialN; L.thisN = n; L.thisIndex = index; L.trial = trial; }
+function nextEntry() {
+  var row = {};
+  loops.forEach(function (L) {
+    row[L.name + '.thisRepN'] = L.thisRepN; row[L.name + '.thisTrialN'] = L.thisTrialN;
+    row[L.name + '.thisN'] = L.thisN; row[L.name + '.thisIndex'] = L.thisIndex;
+    if (L.trial) Object.keys(L.trial).forEach(function (k) { row[k] = L.trial[k]; });
+  });
+  Object.keys(entry).forEach(function (k) { row[k] = entry[k]; });
+  Object.keys(expInfoCols).forEach(function (k) { row[k] = expInfoCols[k]; });
+  rows.push(row); entry = {};
+  autosave('in progress');
+}
+function buildCSV() {
+  var cols = [], seen = {};
+  rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (!seen[k]) { seen[k] = 1; cols.push(k); } }); });
+  var lines = [cols.map(cell).join(',')];
+  rows.forEach(function (r) { lines.push(cols.map(function (c) { return cell(r[c]); }).join(',')); });
+  return lines.join('\n') + '\n';
+}
+function loadSessions() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch (e) { return []; } }
+function saveSessions(list) { try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
+function autosave(status) {
+  if (!SESSION) return;
+  var list = loadSessions().filter(function (s) { return s.id !== SESSION.id; });
+  list.unshift({ id: SESSION.id, filename: SESSION.filename, csv: buildCSV(), status: status, updated: new Date().toISOString() });
+  while (list.length > 40) list.pop();
+  if (!saveSessions(list)) { // storage full: drop the oldest sessions and retry
+    while (list.length > 1 && !saveSessions(list)) list.pop();
+  }
+}
+function downloadCSV(filename, csv) {
+  var blob = new Blob([csv], { type: 'text/csv' });
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+}
+function shareCSV(filename, csv) {
+  try {
+    var f = new File([csv], filename, { type: 'text/csv' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: filename }).catch(function (e) { if (!e || e.name !== 'AbortError') downloadCSV(filename, csv); });
+      return;
+    }
+  } catch (e) {}
+  downloadCSV(filename, csv);
+}
+function renderSessions() {
+  var list = loadSessions(), el = $('sessions');
+  if (!list.length) { el.innerHTML = '<div class="help" style="margin:0">None yet.</div>'; return; }
+  el.innerHTML = list.map(function (s, i) {
+    return '<div class="sess"><div><div class="name">' + esc(s.filename) + '</div><div class="meta">' + esc(s.status) +
+      ' · ' + esc(new Date(s.updated).toLocaleString()) + '</div></div><div class="btns">' +
+      '<button class="secondary small" data-act="dl" data-i="' + i + '">Download</button>' +
+      '<button class="secondary small" data-act="share" data-i="' + i + '">Share</button>' +
+      '<button class="secondary small" data-act="del" data-i="' + i + '">Delete</button></div></div>';
+  }).join('');
+}
+$('sessions').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var list = loadSessions(), s = list[+b.getAttribute('data-i')]; if (!s) return;
+  if (b.getAttribute('data-act') === 'dl') downloadCSV(s.filename, s.csv);
+  else if (b.getAttribute('data-act') === 'share') shareCSV(s.filename, s.csv);
+  else if (b.getAttribute('data-act') === 'del') {
+    if (b.textContent !== 'Sure?') { b.textContent = 'Sure?'; return; }
+    saveSessions(list.filter(function (x) { return x.id !== s.id; })); renderSessions();
+  }
+});
+
+/* =====================================================================
+   Routines (same names and logic as the PsychoPy Builder routines)
+   ===================================================================== */
+var V = {};            // condition variables, like the names PsychoPy creates with exec()
+var PRODUCTS = [];     // the products on the shelves (from animalList.csv)
+var totalStars = 0;
+
+function keyWait(name, draw, keyList) {
+  keyList = keyList || ['q'];
+  var r = { name: name, keys: keyList, resp: null, rt: null, draw: draw };
+  r.onKey = function (k) { if (keyList.indexOf(k) >= 0) { r.resp = k; r.rt = rTime(r); endRoutine(r); } };
+  return r;
+}
+function keyData(prefix, r) {
+  addData(prefix + '.keys', r.resp == null ? 'None' : r.resp);
+  if (r.resp != null) addData(prefix + '.rt', r.rt);
+}
+
+function workingRoutine(S) {
+  var r = { name: 'working' };
+  var cartX = CART_X.slice(), cartY = CART_Y.slice(), cart = [];
+  var mouse = { x: [], y: [], leftButton: [], midButton: [], rightButton: [], time: [], clicked_name: [] };
+  var clickedImagesName = [], clickedImagesTime = [], correctClickedsName = [], correctClickedsTime = [];
+  var curIncorrectCount = 0, curCorrectCount = 0, curStarCount = S.starCounts;
+  var shopperX = num(V.shopperPos, 0), shopperY = -0.365;
+
+  r.onTap = function (u) {
+    var t = rTime(r);
+    mouse.x.push(r4(u.x)); mouse.y.push(r4(u.y)); mouse.leftButton.push(1); mouse.midButton.push(0); mouse.rightButton.push(0); mouse.time.push(t);
+    if (hit(u, shopperX, shopperY, 0.2, 0.22)) mouse.clicked_name.push('shopper');
+    for (var i = 0; i < PRODUCTS.length; i++) {
+      var p = PRODUCTS[i];
+      if (!hit(u, p.x, p.y, 0.1, 0.1)) continue;
+      var lastX = cartX.length ? cartX.shift() : (cart.length ? cart[cart.length - 1].x : CART_X[0]);
+      var lastY = cartY.length ? cartY.shift() : (cart.length ? cart[cart.length - 1].y : CART_Y[0]);
+      cart.push({ path: p.path, x: lastX, y: lastY });
+      clickedImagesName.push(p.name); clickedImagesTime.push(t);
+      var idx = S.curCorrectImages.indexOf(p.name);
+      stopSound('correct'); stopSound('wrong');
+      if (idx >= 0) {
+        playSound('correct');
+        correctClickedsName.push(p.name); correctClickedsTime.push(t);
+        S.correctCount += 1; curCorrectCount += 1;
+        S.curCorrectImages.splice(idx, 1);
+        S.found[p.name] = true;
+      } else {
+        playSound('wrong');
+        S.incorrectCount += 1; curIncorrectCount += 1;
+      }
+      if (S.starCounts + curCorrectCount - curIncorrectCount < 0) {
+        curStarCount = 0; S.starCounts = 0; curIncorrectCount = 0; curCorrectCount = 0;
+      } else {
+        curStarCount = S.starCounts + curCorrectCount - curIncorrectCount;
+      }
+      if (S.correctCount >= 6) { S.finished = true; V.delayDuration = 0; endRoutine(r); }
+      return;
+    }
+    if (hit(u, shopperX, shopperY, 0.2, 0.22)) endRoutine(r);
+  };
+
+  r.draw = function () {
+    // PsychoPy draws code-drawn items first, then the auto-drawn components on top (sorted by depth)
+    cart.forEach(function (c) { drawPath(c.path, c.x, c.y, 0.07, 0.07); });
+    for (var i = 0; i < Math.min(curStarCount, starsPosX.length); i++) drawStar(starsPosX[i], starsPosY[i], 0.05);
+    PRODUCTS.forEach(function (p) { drawPath(p.path, p.x, p.y, 0.1, 0.1); });
+    drawPath(IMG_PATHS.basket, 0.28, -0.42, 0.5, 0.14);
+    drawPath(IMG_PATHS.shelf, 0.42, 0.27, 0.8, 0.1);
+    drawPath(IMG_PATHS.shelf, 0.42, 0.12, 0.8, 0.1);
+    drawPath(IMG_PATHS.shelf, 0.42, -0.03, 0.8, 0.1);
+    drawPath(IMG_PATHS.shelf, 0.42, -0.18, 0.8, 0.1);
+    drawPath(IMG_PATHS.shopper, shopperX, shopperY, 0.2, 0.22);
+    drawPath(IMG_PATHS.kid, 0.01, -0.42, 0.05, 0.11);
+  };
+
+  r.end = function () {
+    addData('imageMouse.x', mouse.x); addData('imageMouse.y', mouse.y);
+    addData('imageMouse.leftButton', mouse.leftButton); addData('imageMouse.midButton', mouse.midButton);
+    addData('imageMouse.rightButton', mouse.rightButton); addData('imageMouse.time', mouse.time);
+    addData('imageMouse.clicked_name', mouse.clicked_name);
+    addData('nCorrect', S.correctCount); addData('nIncorrect', S.incorrectCount);
+    addData('clickedImages', clickedImagesName); addData('clickedImagesTime', clickedImagesTime);
+    addData('correctClickedsName', correctClickedsName); addData('correctClickedsTime', correctClickedsTime);
+    addData('correctImages', S.correctImages.slice()); addData('curCorrectImages', S.curCorrectImages.slice());
+    addData('workingTime', r.tEnd); addData('workingFrame', r.frameN);
+    addData('starsAfterWorking', curStarCount);
+    S.starCounts = curStarCount;
+  };
+  return r;
+}
+
+function maskRoutine() {
+  var r = { name: 'mask' }, d = num(V.delayDuration, 0);
+  r.frame = function (t) { if (!(d > 0) || t >= d) endRoutine(r); };
+  r.draw = function (t) {
+    drawText('+', 0, 0, 0.05);
+    drawPath(IMG_PATHS.walkShopper, -0.65 + 0.5 * t / d, -0.4, 0.19, 0.17);
+    drawPath(IMG_PATHS.kid, 0.01, -0.42, 0.05, 0.11);
+  };
+  return r;
+}
+
+function templateRoutine(S) {
+  var r = { name: 'template' };
+  r.begin = function () { if (S.finished) endRoutine(r); };
+  r.onTap = function (u) { if (hit(u, 0, 0.1, 0.1, 0.1)) { r.tap = u; endRoutine(r); } };
+  r.draw = function () {
+    drawImg(tintedList(), -0.4, 0.15, 0.7, 0.7, 'shopList.png');
+    S.shopList.forEach(function (p, i) {
+      if (S.found[p.name]) drawFound(p.path, shopPosX[i], shopPosY[i], 0.1, 0.1);
+      else drawPath(p.path, shopPosX[i], shopPosY[i], 0.1, 0.1);
+    });
+    drawPath(IMG_PATHS.right, 0, 0.1, 0.1, 0.1);
+  };
+  return r;
+}
+
+function feedbackRoutine(message) {
+  var r = { name: 'trialFeedback', keys: ['q', 'p'], resp: null, rt: null, skipBlock: false };
+  r.begin = function () { startVideo(); };
+  r.frame = function (t) { if (t >= 2.1) hideVideo(); if (t >= 2.5) stopVideo(); };
+  r.onKey = function (k) {
+    if (k === 'q') { r.resp = 'q'; r.rt = rTime(r); endRoutine(r); }
+    else if (k === 'p') { r.skipBlock = true; endRoutine(r); }
+  };
+  r.draw = function (t) {
+    if (t >= 2.1) drawPath(IMG_PATHS.goodJob, 0, 0.2, 0.4, 0.3);
+    drawText(message, 0, -0.1, 0.05);
+    drawText(String(totalStars), -0.7, 0.48, 0.02);
+  };
+  r.end = function () { stopVideo(); };
+  return r;
+}
+
+/* =====================================================================
+   Experiment flow (same order as the PsychoPy script)
+   ===================================================================== */
+async function runExperiment() {
+  totalStars = 0; V = {};
+
+  // --- loading ---
+  var r0 = keyWait('loading', function () { drawPath(IMG_PATHS.adultAndKid, 0, 0, 0.13, 0.22); });
+  await runRoutine(r0); keyData('endFirstLine', r0); nextEntry();
+
+  // --- block loop (sequential, blockOrderA/B.csv) ---
+  var blocks = DATA.blocks || [];
+  var Lb = pushLoop('block');
+  for (var bi = 0; bi < blocks.length; bi++) {
+    setLoop(Lb, 0, bi, bi, bi, blocks[bi]);
+    Object.keys(blocks[bi]).forEach(function (k) { V[k] = blocks[bi][k]; });
+
+    var rb = keyWait('blockBegin', function () { drawText(V.blockMsg, 0, 0, 0.05); });
+    await runRoutine(rb); keyData('endBlockMsg', rb);
+
+    // --- multipleTrials loop (random order, condsFile) ---
+    var conds = DATA.conds[normPath(V.condsFile)] || [];
+    var order = shuffle(range(conds.length));
+    var Lm = pushLoop('multipleTrials'), skipRest = false;
+    for (var n = 0; n < order.length && !skipRest; n++) {
+      var cond = conds[order[n]];
+      setLoop(Lm, 0, n, n, order[n], cond);
+      Object.keys(cond).forEach(function (k) { V[k] = cond[k]; });
+
+      // --- trialBegin ---
+      var rt = keyWait('trialBegin', function () {
+        drawText(V.delayMessage, 0, -0.3, 0.05);
+        drawPath(V.storeImage, 0, 0, num(V.storeSizeW, 1), num(V.storeSizeH, 1));
+      });
+      await runRoutine(rt); keyData('storeImageEnd', rt);
+
+      // --- initializeNewTrial ---
+      var shopList = shuffle(PRODUCTS.slice()).slice(0, 10);
+      var correctImages = shopList.map(function (p) { return p.name; });
+      var S = {
+        shopList: shopList, correctImages: correctImages, curCorrectImages: correctImages.slice(),
+        correctCount: 0, incorrectCount: 0, starCounts: 0, found: {}, finished: false
+      };
+
+      // --- oneTrial loop (repeatTimes repeats of working -> mask -> template) ---
+      var reps = Math.round(num(V.repeatTimes, 1));
+      var Lo = pushLoop('oneTrial');
+      for (var k = 0; k < reps; k++) {
+        setLoop(Lo, k, 0, k, 0, null);
+        await runRoutine(workingRoutine(S));
+        await runRoutine(maskRoutine());
+        var rtp = templateRoutine(S);
+        await runRoutine(rtp);
+        addData('templateTime', rtp.tEnd); addData('templateFrame', rtp.frameN);
+        if (rtp.tap) {
+          addData('goRightMouse.x', r4(rtp.tap.x)); addData('goRightMouse.y', r4(rtp.tap.y));
+          addData('goRightMouse.leftButton', 1); addData('goRightMouse.midButton', 0); addData('goRightMouse.rightButton', 0);
+          addData('goRightMouse.clicked_name', 'goRight');
+        }
+        nextEntry();
+        if (S.finished) break;
+      }
+      popLoop();
+
+      // --- trialFeedback ---
+      if (V.realOrNot == 1) totalStars = totalStars + S.starCounts;
+      var msg = S.starCounts > 0
+        ? 'Great! You find all items.\n You win ' + Math.trunc(S.starCounts) + ' sticker.\n Lets try another trial '
+        : "You find all items.\n But, sorry, you didn't win any sticker.\n Lets try another trial ";
+      var rf = feedbackRoutine(msg);
+      await runRoutine(rf);
+      keyData('trialFeedBackPress', rf);
+      addData('trialStars', S.starCounts); addData('totalStars', totalStars);
+      if (rf.skipBlock) { addData('blockEndedByExperimenter', 1); skipRest = true; }
+      nextEntry();
+    }
+    popLoop();
+  }
+  popLoop();
+
+  // --- expEnd ---
+  var re = keyWait('expEnd', function () {
+    drawText('You have done all the shopping.\n You win ' + Math.trunc(totalStars) + ' sticker in total. ', 0, 0, 0.05);
+  });
+  await runRoutine(re); keyData('endExp', re); nextEntry();
+  finish(true);
+}
+
+/* =====================================================================
+   Setup screen, start, finish
+   ===================================================================== */
+var running = false, checkToken = 0, wakeLock = null;
+
+function setStatus(cls, html) { var s = $('status'); s.className = cls; s.innerHTML = html; }
+
+function check() {
+  var order = $('f-order').value, token = ++checkToken;
+  $('startBtn').disabled = true;
+  if (location.protocol === 'file:') {
+    setStatus('bad', 'This page has to be opened from a web server (e.g. GitHub Pages), not as a local file. ' +
+      'To test on a computer, run <code>python -m http.server</code> in this folder and open http://localhost:8000');
+    return;
+  }
+  setStatus('', 'Checking files for order ' + esc(order) + '…');
+  maskCache = {}; tintCache = null;
+  loadAll(order).then(function (res) {
+    if (token !== checkToken) return;
+    DATA = res.data;
+    var critical = !DATA.productList || !DATA.blocks || !DATA.productList.length || !DATA.blocks.length;
+    var nTrials = 0;
+    Object.keys(DATA.conds).forEach(function (f) { nTrials += DATA.conds[f].length; });
+    var html = '';
+    if (!res.missing.length && !res.warnings.length) {
+      setStatus('ok', '✓ All files found: ' + DATA.productList.length + ' products, ' + DATA.blocks.length +
+        ' blocks, ' + nTrials + ' trials in order ' + esc(order) + '.');
+    } else {
+      if (res.missing.length) html += '<b>Could not load ' + res.missing.length + ' file(s).</b> Check that they are uploaded and that the ' +
+        'upper/lower case of each name matches exactly (GitHub Pages is case-sensitive):<ul>' +
+        res.missing.slice(0, 30).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+      if (res.warnings.length) html += '<b>Warnings:</b><ul>' + res.warnings.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+      html += critical ? 'The game cannot start without the CSV files.' : 'You can still start; missing pictures appear as outlined boxes.';
+      setStatus('bad', html);
+    }
+    $('startBtn').disabled = critical;
+  });
+}
+
+function start() {
+  if (!DATA) return;
+  unlockMedia();                                   // must run inside the tap on Start
+  var el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (fs) { try { var p = fs.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {}); } catch (e) {}
+
+  layoutMode = $('f-layout').value;
+  showButtons = $('f-buttons').checked;
+  document.body.classList.toggle('showbtns', showButtons);
+  xbState = '-';
+  resize();
+
+  var d = new Date(), participant = $('f-participant').value.trim();
+  var info = { participant: participant, session: $('f-session').value.trim(), order: $('f-order').value };
+  expInfoCols = {
+    participant: info.participant, session: info.session, order: info.order, date: dateStr(d),
+    expName: EXP_NAME, psychopyVersion: PORT_VERSION, frameRate: measuredFrameRate(),
+    screen: G.W + 'x' + G.H + ' (unit=' + Math.round(G.unit) + 'px)', userAgent: navigator.userAgent
+  };
+  SESSION = { id: String(Date.now()), filename: participant + '_' + EXP_NAME + '_' + expInfoCols.date + '.csv' };
+  rows = []; entry = {}; loops = [];
+  PRODUCTS = (DATA.productList || []).map(function (p) {
+    return { name: String(p.imageName), path: normPath(p.animalImage), x: num(p.PositionX, 0), y: num(p.PositionY, 0) };
+  });
+
+  $('setup').hidden = true; $('done').hidden = true;
+  document.body.classList.add('running');
+  running = true; quitOpen = false;
+  expStart = performance.now();
+  autosave('in progress');
+  runExperiment();
+}
+
+function finish(complete) {
+  if (!running) return;
+  running = false;
+  if (current) { var r = current; current = null; if (r.name === 'trialFeedback') stopVideo(); }
+  stopVideo();
+  if (!complete) {
+    addData('aborted', 1);
+    nextEntry();
+  }
+  autosave(complete ? 'complete' : 'quit early');
+  document.body.classList.remove('running');
+  try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {}
+  try { if (wakeLock) wakeLock.release(); } catch (e) {}
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, G.W, G.H);
+  $('doneTitle').textContent = complete ? 'Session finished' : 'Session stopped';
+  $('doneSub').textContent = SESSION.filename + ' · ' + rows.length + ' rows · ' + Math.trunc(totalStars) + ' stickers in total';
+  $('done').hidden = false;
+}
+
+$('dlBtn').addEventListener('click', function () { downloadCSV(SESSION.filename, buildCSV()); });
+$('shareBtn').addEventListener('click', function () { shareCSV(SESSION.filename, buildCSV()); });
+$('newBtn').addEventListener('click', function () { $('done').hidden = true; $('setup').hidden = false; renderSessions(); $('f-participant').value = ''; });
+$('startBtn').addEventListener('click', start);
+$('f-order').addEventListener('change', check);
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', function () { setTimeout(resize, 300); });
+
+resize();
+renderSessions();
+check();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

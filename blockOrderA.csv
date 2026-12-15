@@ -1,0 +1,5 @@
+﻿condsFile,blockMsg,realOrNot
+noDelayIntro.csv,Small Convenient Store Introduction,0
+noDelay.csv,Small Convenient Store Block,1
+longDelayIntro.csv,Large Supermarket Introduction,0
+longDelay.csv,Large Supermarket Block,1
