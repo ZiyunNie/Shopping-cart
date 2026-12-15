@@ -118,6 +118,7 @@
           <option value="fill">Fill the screen height</option>
         </select></div>
       <label class="check"><input type="checkbox" id="f-buttons"> Show experimenter buttons on screen (handy for testing)</label>
+      <label class="check"><input type="checkbox" id="f-fullscreen"> Switch the browser to full screen on Start (for laptops; on iPad use "Add to Home Screen" instead)</label>
     </details>
     <div id="status">Checking files…</div>
     <button id="startBtn" class="primary" type="button" disabled>Start</button>
@@ -187,6 +188,7 @@ var IMG_PATHS = {
 };
 var SOUND_PATHS = { correct: 'sound/correctPick.wav', wrong: 'sound/wrongPick.wav' };
 var VIDEO_PATH = 'image/goodJob.mp4';
+var SOUND_SRC = { correct: SOUND_PATHS.correct, wrong: SOUND_PATHS.wrong };
 
 // positions of the 10 items on the shopping list (template)
 var shopPosX = [-0.27, -0.39, -0.51, -0.27, -0.39, -0.51, -0.27, -0.39, -0.51, -0.51];
@@ -328,7 +330,7 @@ function ensureAudioCtx() {
 function loadSound(key, path) {
   var ctx = ensureAudioCtx();
   if (!ctx) return Promise.resolve(false);
-  return fetchAny(path).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+  return fetchAny(path).then(function (r) { SOUND_SRC[key] = r.resolvedPath; return r.arrayBuffer(); }).then(function (ab) {
     return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); });
   }).then(function (buf) { SND[key] = buf; return true; }).catch(function () { return false; });
 }
@@ -390,19 +392,80 @@ function loadAll(order) {
    Sound and video
    ===================================================================== */
 var playingSrc = {};
-function stopSound(k) { if (playingSrc[k]) { try { playingSrc[k].stop(0); } catch (e) {} playingSrc[k] = null; } }
+var HTMLSND = {};        // backup <audio> players, used when iPad Safari has paused Web Audio
+var keepAlive = null;
+
+function makeSilentWav() { // 0.05 s of silence as a data: URL, used to unlock the backup players
+  var n = 1103, buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf);
+  function str(o, t) { for (var i = 0; i < t.length; i++) d.setUint8(o + i, t.charCodeAt(i)); }
+  str(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+  d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, 22050, true); d.setUint32(28, 44100, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true);
+  str(36, 'data'); d.setUint32(40, n * 2, true);
+  var bytes = new Uint8Array(buf), bin = '';
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return 'data:audio/wav;base64,' + btoa(bin);
+}
+var SILENT_WAV = makeSilentWav();
+
+function resumeAudio() {
+  if (actx && actx.state !== 'running' && actx.resume) { try { var p = actx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+}
+// Safari only lets a page restart sound on these events (not on the touch-down itself)
+['touchend', 'pointerup', 'click', 'keydown'].forEach(function (ev) {
+  document.addEventListener(ev, resumeAudio, { passive: true, capture: true });
+});
+document.addEventListener('visibilitychange', function () { if (!document.hidden) resumeAudio(); });
+
+function startKeepAlive() { // a silent loop stops Safari from putting the sound system to sleep
+  if (!actx || keepAlive) return;
+  try {
+    var b = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+    var s = actx.createBufferSource(), g = actx.createGain();
+    s.buffer = b; s.loop = true; g.gain.value = 0;
+    s.connect(g); g.connect(actx.destination); s.start(0); keepAlive = s;
+  } catch (e) {}
+}
+function stopSound(k) {
+  if (playingSrc[k]) { try { playingSrc[k].stop(0); } catch (e) {} playingSrc[k] = null; }
+  var a = HTMLSND[k];
+  if (a && !a.paused) { try { a.pause(); } catch (e) {} }
+}
 function playSound(k) {
-  if (!actx || !SND[k]) return;
-  if (actx.state !== 'running' && actx.resume) actx.resume();
-  var s = actx.createBufferSource(); s.buffer = SND[k]; s.connect(actx.destination); s.start(0); playingSrc[k] = s;
+  if (actx && SND[k] && actx.state === 'running') {
+    var s = actx.createBufferSource(); s.buffer = SND[k]; s.connect(actx.destination); s.start(0); playingSrc[k] = s;
+    return;
+  }
+  resumeAudio();
+  var a = HTMLSND[k];                // backup path
+  if (a) {
+    try { a.currentTime = 0; } catch (e) {}
+    try { var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+}
+function unlockHtmlAudio() {
+  Object.keys(SOUND_PATHS).forEach(function (k) {
+    var a = HTMLSND[k] || new Audio();
+    HTMLSND[k] = a;
+    a.preload = 'auto';
+    var real = encodeURI(SOUND_SRC[k]);
+    a.src = SILENT_WAV;
+    try {
+      var p = a.play();
+      var swap = function () { try { a.pause(); } catch (e) {} a.src = real; a.load(); };
+      if (p && p.then) p.then(swap).catch(swap); else swap();
+    } catch (e) { a.src = real; }
+  });
 }
 function unlockMedia() {
   var ctx = ensureAudioCtx();
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   if (ctx) {
-    if (ctx.resume) ctx.resume();
+    resumeAudio();
     try { var b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (e) {}
+    startKeepAlive();
   }
+  unlockHtmlAudio();
   var v = $('gjv');
   if (videoOK) {
     if (!v.getAttribute('src')) v.src = encodeURI(videoSrc);
@@ -425,7 +488,7 @@ function startVideo() {
   if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); });
 }
 function hideVideo() { $('gjv').style.opacity = '0'; }
-function stopVideo() { var v = $('gjv'); v.style.opacity = '0'; try { v.pause(); } catch (e) {} }
+function stopVideo() { var v = $('gjv'); v.style.opacity = '0'; try { v.pause(); } catch (e) {} resumeAudio(); }
 
 /* =====================================================================
    Drawing in PsychoPy "height" units: (0,0) = centre, y up, screen height = 1
@@ -1000,7 +1063,7 @@ function start() {
   if (!DATA) return;
   unlockMedia();                                   // must run inside the tap on Start
   var el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen;
-  if (fs) { try { var p = fs.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  if (fs && $('f-fullscreen').checked) { try { var p = fs.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {}); } catch (e) {}
 
   layoutMode = $('f-layout').value;
@@ -1057,6 +1120,10 @@ $('f-order').addEventListener('change', check);
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', function () { setTimeout(resize, 300); });
 
+// Browser full-screen is off by default on touch devices: Safari on iPad shows a
+// "stay in full screen?" warning after many taps. Home Screen mode is full screen without it.
+var isTouch = (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window);
+$('f-fullscreen').checked = !isTouch && !navigator.standalone;
 resize();
 renderSessions();
 check();
