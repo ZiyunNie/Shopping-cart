@@ -100,13 +100,22 @@
   <button id="xNext" type="button">Next (q) ▶</button>
 </div>
 
+<div id="pausePanel" class="panel" hidden style="background:#101820">
+  <div class="card" style="margin:auto;background:#1c2935;color:white;text-align:center">
+    <h1>休息中 · Break</h1><p id="pauseInfo"></p><p id="pauseStatus"></p>
+    <button type="button" class="secondary" id="backup">下载 Block 1 备份</button>
+    <p>请主试核对编号和任务顺序后继续</p>
+    <button type="button" class="primary" id="continue2">继续 Block 2 · 中型超市</button>
+  </div>
+</div>
 <div id="setup" class="panel">
   <div class="card">
-    <h1>Shopping Game</h1>
+    <h1>Shopping Game</h1><div id="savedBreaks"></div>
     <p class="sub">Two blocks · Choose one condition per child</p>
     <div class="field"><label for="f-participant">participant</label><input id="f-participant" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
     <div class="field"><label for="f-session">session</label><input id="f-session" value="001" autocomplete="off"></div>
     <div class="field"><label for="f-order">Condition</label><select id="f-order"><option value="">Select condition…</option><option value="A">1 · 4 s → 2 s</option><option value="B">2 · 0 s → 2 s</option></select></div>
+    <div class="field"><label for="taskOrder">Phase 2 order</label><select id="taskOrder"><option value="">Select order…</option><option value="Shopping-RG">Shopping 2 → RG</option><option value="RG-Shopping">RG → Shopping 2</option></select></div>
     <details>
       <summary>Display and controls</summary>
       <div class="field"><label for="f-layout">layout</label>
@@ -412,6 +421,7 @@ function makeSilentWav() { // 0.05 s of silence as a data: URL, used to unlock t
 var SILENT_WAV = makeSilentWav();
 
 function resumeAudio() {
+  if (!$('pausePanel').hidden) return;
   if (actx && actx.state !== 'running' && actx.resume) { try { var p = actx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
 }
 // Safari only lets a page restart sound on these events (not on the touch-down itself)
@@ -938,17 +948,109 @@ function feedbackRoutine(message) {
 /* =====================================================================
    Experiment flow (same order as the PsychoPy script)
    ===================================================================== */
-async function runExperiment() {
+const pausePrefix = 'shopping.twoBlocks.v3.pause.';
+let breakResolve=null, pausedAt=0, lockGeneration=0;
+function releaseScreen(){
+  lockGeneration++;
+  if(wakeLock) wakeLock.release().catch(()=>{});
+  wakeLock=null;
+  if(keepAlive){try{keepAlive.stop()}catch(e){} keepAlive=null}
+  if(actx && actx.state==='running') actx.suspend().catch(()=>{});
+}
+function holdScreen(){
+  const generation=++lockGeneration;
+  if(navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>{
+    if(generation!==lockGeneration) w.release().catch(()=>{});
+    else wakeLock=w;
+  }).catch(()=>{});
+}
+function showPause(saved){
+  $('pauseInfo').textContent=expInfoCols.participant+' · '+expInfoCols.condition+' · '+expInfoCols.taskOrder;
+  $('pauseStatus').textContent=saved?'已在本机保存。可锁屏或切换任务，回来后再继续。':'未能保存！请下载备份，保持此页打开，暂勿锁屏。';
+  $('pausePanel').hidden=false;
+  $('pausePanel').scrollTop=0;
+}
+function pauseShopping(){
+  pausedAt=Date.now();
+  running=false;stopVideo();releaseScreen();
+  document.body.classList.remove('running');
+  autosave('block 1 complete');
+  let saved=false;
+  try{
+    const key=pausePrefix+SESSION.id;
+    localStorage.setItem(key,JSON.stringify({rows,SESSION,expInfoCols,pausedAt,layoutMode,showButtons}));
+    saved=!!localStorage.getItem(key);
+  }catch(e){}
+  showPause(saved);
+  return new Promise(resolve=>{breakResolve=resolve});
+}
+$('backup').onclick=()=>downloadCSV(SESSION.filename.replace('.csv','_block1.csv'),buildCSV());
+$('continue2').onclick=()=>{
+  if(!breakResolve)return;
+  const resolve=breakResolve;breakResolve=null;
+  $('pausePanel').hidden=true;
+  document.body.classList.add('running');
+  document.body.classList.toggle('showbtns',showButtons);
+  running=true;lastTR=lastTL=0;resize();unlockMedia();holdScreen();
+  const now=Date.now();
+  expStart=performance.now()-(now-Number(SESSION.id));
+  expInfoCols.breakSeconds=(now-pausedAt)/1000;
+  expInfoCols.block2StartUTC=new Date(now).toISOString();
+  totalStars=0;
+  try{localStorage.removeItem(pausePrefix+SESSION.id)}catch(e){}
+  resolve();
+};
+function listPauses(){
+  const host=$('savedBreaks');host.replaceChildren();
+  try{
+    for(const k of Object.keys(localStorage).filter(x=>x.startsWith(pausePrefix))){
+      const saved=JSON.parse(localStorage.getItem(k)), info=saved.expInfoCols;
+      const b=document.createElement('button');
+      b.className='secondary';b.type='button';
+      b.textContent='恢复休息页 · '+info.participant+' · '+info.condition+' · '+info.taskOrder+' · '+new Date(saved.pausedAt).toLocaleString();
+      b.onclick=async()=>{
+        if(running||breakResolve||!localStorage.getItem(k))return;
+        $('setup').hidden=true;++checkToken;
+        try{
+          const res=await loadAll(info.order);
+          if(res.missing.length||res.warnings.length||!res.data.productList.length)throw Error();
+          DATA=res.data;rows=saved.rows;SESSION=saved.SESSION;expInfoCols=info;
+          pausedAt=saved.pausedAt;layoutMode=saved.layoutMode;showButtons=saved.showButtons;
+          entry={};loops=[];totalStars=0;V={};
+          PRODUCTS=DATA.productList.map(p=>({name:String(p.imageName),path:normPath(p.animalImage),x:num(p.PositionX,0),y:num(p.PositionY,0)}));
+          expInfoCols.restoredFromBreak=1;
+          showPause(true);
+          await new Promise(resolve=>{breakResolve=resolve});
+          runExperiment(true);
+        }catch(e){$('setup').hidden=false;check();alert('暂时无法恢复，请刷新重试。')}
+      };
+      host.appendChild(b);
+    }
+  }catch(e){}
+}
+
+async function runExperiment(restored=false) {
   totalStars = 0; V = {};
 
   // --- loading ---
+  if(!restored){
   var r0 = keyWait('loading', function () { drawPath(IMG_PATHS.adultAndKid, 0, 0, 0.13, 0.22); });
   await runRoutine(r0); keyData('endFirstLine', r0); nextEntry();
+  }
 
   // --- block loop (sequential, blockOrderA/B.csv) ---
   var blocks = DATA.blocks || [];
   var Lb = pushLoop('block');
-  for (var bi = 0; bi < blocks.length; bi++) {
+  for (var bi = restored ? 2 : 0; bi < blocks.length; bi++) {
+    if(bi===2 && !restored){
+      const summary=keyWait('block1Summary',()=>drawText('Block 1 complete.\nYou earned '+totalStars+' sticker'+(totalStars===1?'':'s')+' in this store.',0,0,0.05));
+      await runRoutine(summary);
+      keyData('block1Summary',summary);
+      addData('block1Stickers',totalStars);
+      addData('breakStartUTC',new Date().toISOString());
+      nextEntry();
+      await pauseShopping();
+    }
     const index = blocks[bi].blockNumber - 1;
     setLoop(Lb, 0, index, index, index, blocks[bi]);
     Object.keys(blocks[bi]).forEach(function (k) { V[k] = blocks[bi][k]; });
@@ -1009,7 +1111,7 @@ async function runExperiment() {
       var rf = feedbackRoutine(msg);
       await runRoutine(rf);
       keyData('trialFeedBackPress', rf);
-      addData('trialStars', S.starCounts); addData('totalStars', totalStars);
+      addData('trialStars', S.starCounts); addData('totalStars', totalStars); addData('blockStars',totalStars);
       if (rf.skipBlock) { addData('blockEndedByExperimenter', 1); skipRest = true; }
       nextEntry();
     }
@@ -1019,9 +1121,9 @@ async function runExperiment() {
 
   // --- expEnd ---
   var re = keyWait('expEnd', function () {
-    drawText('You have done all the shopping.\n You win ' + Math.trunc(totalStars) + ' sticker in total. ', 0, 0, 0.05);
+    drawText('Block 2 complete.\nYou earned ' + totalStars + ' sticker'+(totalStars===1?'':'s')+' in this store.', 0, 0, 0.05);
   });
-  await runRoutine(re); keyData('endExp', re); nextEntry();
+  await runRoutine(re); keyData('endExp', re); addData('block2Stickers',totalStars); nextEntry();
   finish(true);
 }
 
@@ -1066,10 +1168,11 @@ function check() {
 
 function start() {
   if (!DATA) return;
+  if (!$('f-participant').value.trim() || !$('taskOrder').value) {alert('请输入儿童编号并选择 Phase 2 顺序。');return;}
   unlockMedia();                                   // must run inside the tap on Start
   var el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen;
   if (fs && $('f-fullscreen').checked) { try { var p = fs.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
-  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {}); } catch (e) {}
+  holdScreen();
 
   layoutMode = $('f-layout').value;
   showButtons = $('f-buttons').checked;
@@ -1080,7 +1183,7 @@ function start() {
   var d = new Date(), participant = $('f-participant').value.trim();
   var info = { participant: participant, session: $('f-session').value.trim(), order: $('f-order').value };
   expInfoCols = {
-    participant: info.participant, session: info.session, order: info.order, condition: info.order === 'A' ? 'C1_4s_2s' : 'C2_0s_2s', design: 'twoBlocks_v2', date: dateStr(d),
+    participant: info.participant, session: info.session, order: info.order, condition: info.order === 'A' ? 'C1_4s_2s' : 'C2_0s_2s', design: 'twoBlocks_v3', taskOrder: $('taskOrder').value, date: dateStr(d),
     expName: EXP_NAME, psychopyVersion: PORT_VERSION, frameRate: measuredFrameRate(),
     screen: G.W + 'x' + G.H + ' (unit=' + Math.round(G.unit) + 'px)', userAgent: navigator.userAgent
   };
@@ -1110,16 +1213,16 @@ function finish(complete) {
   autosave(complete ? 'complete' : 'quit early');
   document.body.classList.remove('running');
   try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {}
-  try { if (wakeLock) wakeLock.release(); } catch (e) {}
+  releaseScreen();
   ctx.fillStyle = BG; ctx.fillRect(0, 0, G.W, G.H);
   $('doneTitle').textContent = complete ? 'Session finished' : 'Session stopped';
-  $('doneSub').textContent = SESSION.filename + ' · ' + rows.length + ' rows · ' + Math.trunc(totalStars) + ' stickers in total';
+  $('doneSub').textContent = SESSION.filename + ' · ' + rows.length + ' rows · ' + (complete?'Block 2: ':'Current block: ') + totalStars + ' sticker(s)';
   $('done').hidden = false;
 }
 
 $('dlBtn').addEventListener('click', function () { downloadCSV(SESSION.filename, buildCSV()); });
 $('shareBtn').addEventListener('click', function () { shareCSV(SESSION.filename, buildCSV()); });
-$('newBtn').addEventListener('click', function () { $('done').hidden = true; $('setup').hidden = false; renderSessions(); $('f-participant').value = ''; $('f-order').value = ''; check(); });
+$('newBtn').addEventListener('click', function () { $('done').hidden = true; $('setup').hidden = false; renderSessions(); $('f-participant').value = ''; $('f-order').value = ''; $('taskOrder').value='';listPauses();check(); });
 $('startBtn').addEventListener('click', start);
 $('f-order').addEventListener('change', check);
 window.addEventListener('resize', resize);
@@ -1131,6 +1234,7 @@ var isTouch = (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window);
 $('f-fullscreen').checked = !isTouch && !navigator.standalone;
 resize();
 renderSessions();
+listPauses();
 check();
 requestAnimationFrame(loop);
 </script>
